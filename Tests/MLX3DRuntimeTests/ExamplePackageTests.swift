@@ -27,7 +27,7 @@ struct ExamplePackageTests {
         #expect(!manifest.contains("cursor/triposr-mlx-swift-package-45c1"))
         #expect(manifest.contains("from: \"0.1.0\""))
         #expect(manifest.contains("\"0.31.3\"..<\"0.31.5\""))
-        #expect(readme.contains("from: \"0.1.0\""))
+        #expect(readme.contains("from: \"0.1.1\""))
         #expect(readme.contains("https://huggingface.co/signalNotNoise/shap-e-mlx"))
         #expect(readme.contains("https://huggingface.co/signalNotNoise/triposr-mlx"))
 

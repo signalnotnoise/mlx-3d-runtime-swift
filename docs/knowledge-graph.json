@@ -1030,7 +1030,7 @@
     "Examples/Integration/Package.swift:34": "e84ab41fdea84570c3eb703106b78b84adaa748d99906bd5e8e2265f02267b27",
     "Package.swift:11-19": "a59461967bed4eaffbd0232b8d7f183efe0314f7821cbaaf033266fa7e18a573",
     "Examples/Integration/Package.swift:16-17": "6a813e64b855a5388513aed54e095567fa06e7a5cda5d38d074c63b0add5c746",
-    "README.md:51": "e7fc4ac057946cb8e3a24960efdb2b51c0e3aeb74e5f1db8de6b7eb30cf699dd",
+    "README.md:54": "e7fc4ac057946cb8e3a24960efdb2b51c0e3aeb74e5f1db8de6b7eb30cf699dd",
     "Sources/MLX3DRuntime/VolumeGrid.swift:15-17": "a71b4eb110014b6a9b7514469e9024ab4784b764338169f36445db1fa381aa45",
     "Tests/MLX3DRuntimeTests/RuntimeContractTests.swift:67-90": "e4c6a439eb05d035a5bb066dbaed548ca425bb41db23b2fa4d3fe1d9d211c6e1",
     ".github/workflows/ci.yml:18": "9ae59d5f82b0c765727b70b1293b3ff07b70b67da4bd013119eddfcb6450dbaf",
