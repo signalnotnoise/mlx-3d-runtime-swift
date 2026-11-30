@@ -1,12 +1,15 @@
 # MLX3DRuntime
 
+[![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fsignalnotnoise%2Fmlx-3d-runtime-swift%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/signalnotnoise/mlx-3d-runtime-swift)
+[![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fsignalnotnoise%2Fmlx-3d-runtime-swift%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/signalnotnoise/mlx-3d-runtime-swift)
+
 Swift package for text-to-3D and image-to-3D on Apple Silicon. Text prompts go through [shap-e-mlx-swift](https://github.com/signalnotnoise/shap-e-mlx-swift) (`ShapERuntime`). Images go through [triposr-mlx-swift](https://github.com/signalnotnoise/triposr-mlx-swift) (`TripoSRRuntime`). Both paths return one `Mesh`. Export writes OBJ+MTL, PLY, or USDZ.
 
 signalnotnoise maintains this project. It is an integration layer over those two packages. It does not modify them.
 
 ## Install
 
-`Package.swift` depends on `shap-e-mlx-swift` and `triposr-mlx-swift` from `0.1.0`. Add this package the same way:
+`Package.swift` depends on `shap-e-mlx-swift` and `triposr-mlx-swift` from `0.1.0`. This package is tagged v0.1.1, so the snippet uses that version:
 
 ```swift
 // swift-tools-version: 6.2
@@ -20,7 +23,7 @@ let package = Package(
         .visionOS(.v1),
     ],
     dependencies: [
-        .package(url: "https://github.com/signalnotnoise/mlx-3d-runtime-swift.git", from: "0.1.0"),
+        .package(url: "https://github.com/signalnotnoise/mlx-3d-runtime-swift.git", from: "0.1.1"),
     ],
     targets: [
         .target(
@@ -243,6 +246,8 @@ Unit tests cover mesh topology, OBJ+MTL and PLY export, a Y-up conversion that k
 ## Scope
 
 Platforms in `Package.swift` are macOS 14, iOS 17, and visionOS 1.
+
+The Swift Package Index also builds tvOS, watchOS, Linux, Wasm, and Android. tvOS currently succeeds, but it is not a declared or tested platform. watchOS, Linux, Wasm, and Android fail, which is expected for MLX and Metal.
 
 Full-weight runs have been tested on macOS (M3 Max). CI builds and runs the tests on a macOS runner, and it runs `Examples/ExportHost` on macOS and on the iOS Simulator. It does not download weights. visionOS is declared and has not been run.
 
