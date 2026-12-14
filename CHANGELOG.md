@@ -6,6 +6,14 @@ The format is based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
+### Changed
+
+- Require Swift 6.3 and MLX Swift 0.33.1 up to the next minor version.
+  The library and example now require Shap-E 0.3.0 and TripoSR 0.2.0.
+  Projects that still use Swift 6.2 can pin MLX3DRuntime 0.1.2.
+
 ## [0.1.2] - 2026-12-14
 
 ### Changed

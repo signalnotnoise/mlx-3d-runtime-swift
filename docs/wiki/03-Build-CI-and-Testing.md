@@ -6,7 +6,7 @@ Do not use `swift build` or `swift test`. Metal's `default.metallib` comes from 
 
 CI runs on `macos-26` (`.github/workflows/ci.yml:18`) and selects `Xcode_26.6` when that app is present (`.github/workflows/ci.yml:26-31`). It installs the Metal toolchain if `xcodebuild -showComponent MetalToolchain` fails (`.github/workflows/ci.yml:40-47`).
 
-The job deletes the SwiftPM and DerivedData caches, then runs `xcodebuild -resolvePackageDependencies` into an empty directory (`.github/workflows/ci.yml:49-96`). It refuses to continue if `git url.insteadOf` is set, and it checks that `shap-e-mlx-swift`, `triposr-mlx-swift`, and `mlx-swift` resolved from their GitHub URLs, with minimum versions of `0.2.1`, `0.1.0`, and `0.31.3` respectively. `Package.swift` lists those URLs (`Package.swift:24-32`).
+The job deletes the SwiftPM and DerivedData caches, then runs `xcodebuild -resolvePackageDependencies` into an empty directory (`.github/workflows/ci.yml:49-96`). It refuses to continue if `git url.insteadOf` is set, and it checks that `shap-e-mlx-swift`, `triposr-mlx-swift`, and `mlx-swift` resolved from their GitHub URLs, with minimum versions of `0.3.0`, `0.2.0`, and `0.33.1` respectively. `Package.swift` lists those URLs (`Package.swift:24-32`).
 
 Test command in CI (`.github/workflows/ci.yml:104-112`):
 

@@ -1,4 +1,4 @@
-// swift-tools-version: 6.2
+// swift-tools-version: 6.3
 import PackageDescription
 
 // Consumer package. It depends on mlx-3d-runtime-swift by relative path and
@@ -20,11 +20,11 @@ let package = Package(
         .package(path: "../.."),
         .package(
             url: "https://github.com/signalnotnoise/shap-e-mlx-swift.git",
-            from: "0.2.1"
+            from: "0.3.0"
         ),
         .package(
             url: "https://github.com/signalnotnoise/triposr-mlx-swift.git",
-            from: "0.1.0"
+            from: "0.2.0"
         ),
     ],
     targets: [

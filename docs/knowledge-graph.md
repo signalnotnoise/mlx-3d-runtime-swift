@@ -2,7 +2,7 @@
 
 `verified_commit` `4d5c73ee1ad4581ede2e87fae6678b4ca51abf69` on `cursor/mlx-3d-runtime-swift-5003` is a label. `scripts/verify_docs.py` does not require it to be an ancestor of `HEAD`. It hashes the cited lines in the working tree. Sibling modules are external and have no line numbers here.
 
-The runtime and example require Shap-E 0.2.1 or later and TripoSR 0.1.0 or later within their SwiftPM compatibility ranges (`Package.swift:25-32`, `Examples/Integration/Package.swift:21-28`).
+The runtime and example require Shap-E 0.3.0 or later and TripoSR 0.2.0 or later within their SwiftPM compatibility ranges (`Package.swift:25-32`, `Examples/Integration/Package.swift:21-28`).
 
 ```mermaid
 flowchart TD

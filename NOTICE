@@ -28,7 +28,7 @@ the upstream models.
    https://github.com/ml-explore/mlx
    https://github.com/ml-explore/mlx-swift
    MIT License, Copyright (c) 2023 Apple Inc.
-   The resolved version stays inside 0.31.3..<0.31.5 so TripoSRRuntime and
+   The resolved version stays inside 0.33.1..<0.34.0 so TripoSRRuntime and
    ShapERuntime can use one mlx-swift checkout.
 
 4. Mesquette OBJ and USDZ export

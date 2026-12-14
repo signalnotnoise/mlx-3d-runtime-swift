@@ -1,4 +1,4 @@
-// swift-tools-version: 6.2
+// swift-tools-version: 6.3
 import PackageDescription
 
 let package = Package(
@@ -19,16 +19,16 @@ let package = Package(
         ),
     ],
     dependencies: [
-        // Both public sibling manifests pin mlx-swift to 0.31.3..<0.31.5.
-        // 0.31.5 and later set Swift tools 6.3. Keep this package on that range.
-        .package(url: "https://github.com/ml-explore/mlx-swift", "0.31.3"..<"0.31.5"),
+        // Keep one MLX version across the runtime and both model packages.
+        // Limit updates to the tested 0.33 series.
+        .package(url: "https://github.com/ml-explore/mlx-swift", "0.33.1"..<"0.34.0"),
         .package(
             url: "https://github.com/signalnotnoise/shap-e-mlx-swift.git",
-            from: "0.2.1"
+            from: "0.3.0"
         ),
         .package(
             url: "https://github.com/signalnotnoise/triposr-mlx-swift.git",
-            from: "0.1.0"
+            from: "0.2.0"
         ),
     ],
     targets: [

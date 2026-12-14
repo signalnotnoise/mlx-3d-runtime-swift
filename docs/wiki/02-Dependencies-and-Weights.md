@@ -4,13 +4,13 @@
 
 `Package.swift:21-32` depends on:
 
-- `mlx-swift` `0.31.3..<0.31.5` (`Package.swift:24`).
-- `shap-e-mlx-swift` `from: "0.2.1"` (`Package.swift:25-28`).
-- `triposr-mlx-swift` `from: "0.1.0"` (`Package.swift:29-32`).
+- `mlx-swift` `0.33.1..<0.34.0` (`Package.swift:24`).
+- `shap-e-mlx-swift` `from: "0.3.0"` (`Package.swift:25-28`).
+- `triposr-mlx-swift` `from: "0.2.0"` (`Package.swift:29-32`).
 
 The example manifest uses the same version pins (`Examples/Integration/Package.swift:21-28`).
 
-`Package.resolved` records the root checkout’s versions. Consumers resolve dependencies from the manifest. The Shap-E pin is `9f2261504d6b2c4f9995f49e3ec11d9726c1d499` (`v0.2.1`), whose `verticesArray`, `facesArray`, and `colorsArray` read tensor bytes instead of `MLXArray.asArray`. CI resolves again from GitHub with an empty cache (`.github/workflows/ci.yml:49-96`). There is no `Vendor/` mirror.
+`Package.resolved` records the root checkout’s versions. Consumers resolve dependencies from the manifest. The 0.2.0 release resolves Shap-E 0.3.0, TripoSR 0.2.0 and MLX Swift 0.33.1. CI resolves again from GitHub with an empty cache (`.github/workflows/ci.yml:49-96`). There is no `Vendor/` mirror.
 
 `Examples/Integration/Package.swift:20` depends on this repo by `path: "../.."`. The package identity is the checkout directory name `mlx-3d-runtime-swift` (`Examples/Integration/Package.swift:5-7` and `Examples/Integration/Package.swift:34`).
 

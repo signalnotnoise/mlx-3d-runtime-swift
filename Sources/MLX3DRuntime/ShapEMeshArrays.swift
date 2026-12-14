@@ -4,7 +4,7 @@ import ShapERuntime
 /// Reads Shap-E vertex, face, and color buffers without calling ``MLXArray/asArray(_:)``
 /// on an array that can trap.
 ///
-/// mlx-swift 0.31.4 `MLXArray.asArray` (`MLXArray+Bytes.swift` lines 130-131) builds
+/// mlx-swift 0.33.1 `MLXArray.asArray` (`MLXArray+Bytes.swift` lines 142-143) builds
 /// `UnsafeRawBufferPointer(start: mlx_array_data_uint8, count: physicalSize * itemSize)`.
 /// The pointer initializer traps, as a Swift fatal error, with
 /// "UnsafeRawBufferPointer has a nil start and nonzero count" when `size` is 0

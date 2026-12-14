@@ -3,10 +3,10 @@
     "repo": "signalnotnoise/mlx-3d-runtime-swift",
     "branch": "main",
     "verified_commit": "81e886b6a88cbe36d610c21f41c26cceae5bc688",
-    "verified_commit_note": "Informational only. verify_docs.py hashes cited line text in the working tree and does not require verified_commit to be an ancestor of HEAD. 81e886b is the pre-pin main commit; the current Shap-E minimum is 0.2.1.",
+    "verified_commit_note": "Informational only. verify_docs.py hashes cited line text in the working tree and does not require verified_commit to be an ancestor of HEAD. 81e886b is the pre-pin main commit; the current Shap-E minimum is 0.3.0.",
     "generated_at": "2026-11-27",
-    "swift_tools_version": "6.2",
-    "mlx_swift_constraint": "0.31.3..<0.31.5",
+    "swift_tools_version": "6.3",
+    "mlx_swift_constraint": "0.33.1..<0.34.0",
     "content_hash_note": "content_hashes are SHA-256 of line-range citations in the working tree, joined by newlines with a trailing newline. Symbol citations (file.swift#Type.member) are not hashed. verified_commit is not checked against HEAD and does not need to be an ancestor."
   },
   "location_index": {
@@ -602,7 +602,7 @@
       "file_path": "https://github.com/signalnotnoise/shap-e-mlx-swift",
       "line_start": null,
       "line_end": null,
-      "summary": "Text and image runtime. Product ShapERuntime. Minimum 0.2.1 (9f22615)."
+      "summary": "Text and image runtime. Product ShapERuntime. Minimum 0.3.0."
     },
     {
       "id": "external.MarchingCubes",
@@ -620,7 +620,7 @@
       "file_path": "https://github.com/signalnotnoise/triposr-mlx-swift",
       "line_start": null,
       "line_end": null,
-      "summary": "Image-to-3D runtime. Product TripoSRRuntime. Tagged 0.1.0."
+      "summary": "Image-to-3D runtime. Product TripoSRRuntime. Minimum 0.2.0."
     },
     {
       "id": "external.TripoSRModel",
@@ -638,7 +638,7 @@
       "file_path": "https://github.com/ml-explore/mlx-swift",
       "line_start": null,
       "line_end": null,
-      "summary": "mlx-swift 0.31.3..<0.31.5."
+      "summary": "mlx-swift 0.33.1..<0.34.0."
     },
     {
       "id": "type.ImageBackgroundRemoval",
@@ -924,7 +924,7 @@
   ],
   "content_hashes": {
     "Package.swift:6-9": "9d2cfbd202c069383b9f50582b212067957d70086fa4dac8afc918559af28ecf",
-    "Package.swift:24": "0be768b2cbed3d78a9f89f70b6aee3e86e9f7cab2ad8f78504f2ea1b501e46d8",
+    "Package.swift:24": "7063bdba362ef91041ba85683c4bba3cb075cd7c3f9a938fbb315aa02981ab21",
     "Sources/MLX3DRuntime/MLX3DSession.swift:148-149": "49e353c1d068ec9e28e853067b66edc58dbf0cbe08c6780e07d315dd49c05195",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:326-332": "5a7d2efe4139d59a6f329cd7b760dff0be8146c00017849078727eaf23022a17",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:247-248": "7c46b491eb2f0b9d8f6c50a9f3d9278d949b181bb430b1183a52bad7c890170a",
@@ -940,9 +940,9 @@
     "Sources/MLX3DRuntime/TripoSRMeshing.swift:72-77": "78b99dec7804150b1bf55bcffbb94b459db98aaa08385d0b1a047c557c9db1ee",
     ".github/workflows/ci.yml:104-112": "84dc3291aded2a967fbaa1c85a7f5534062eb9fb9f572f5ed7b0e33a5b7a9df8",
     "Package.swift:48-56": "440540d479ed5700e704eb7042fd2f7a7c956230be47707fbdb2761c3fae2299",
-    ".github/workflows/ci.yml:49-96": "c2815fd5f8e5d55298ca9972ef5e3e194fa006cfbe27f241d6dac0d0970fb7fd",
-    "Package.swift:1": "f387f421736bbc53d3eaae16c99cf3e11cf6c46bdfb2a1790d6ddea81cdd5577",
-    "Package.swift:22-24": "b1afd18247baae8ead5a485c624d3d6fa39dfdcd64b28fd575bb03e3fe18bad5",
+    ".github/workflows/ci.yml:49-96": "712a5d7cc7300605852f0dfb9811a9bb65a6bcaeb4d805475fa9a5b26a250230",
+    "Package.swift:1": "27826fa048aef10de55d961f63acc1591fc4ba867ba306c9437957ef18dafbc3",
+    "Package.swift:22-24": "d8c4b254c7441d25ebf1adecd5f1c7fa56c1142e4c67fea874a47959d953d4f9",
     "Sources/MLX3DRuntime/ImageTensor.swift:123-124": "bebfffef64692e3a9789b3350a406ae3c5d08d3279714bd8b9e3fe4c5789ec64",
     "Sources/MLX3DRuntime/ImageTensor.swift:89-96": "477443c85140f801bbf1c0a442b1fab3dd9eae40f99af4a188fc9709a90fa073",
     "Sources/MLX3DRuntime/TripoSRMeshing.swift:22-23": "172323586fcb871ab0ada10c3f1a2f714dfab608aa360eba8b6a168aceb2502d",
@@ -989,7 +989,7 @@
     "Sources/MLX3DRuntime/MeshExport.swift:192-229": "0ecbee6ac4f376ad95b36ef36a84ebfc014d489e6153dbf24d982df25c19c04b",
     ".github/workflows/ci.yml:149-162": "9de03f61e9717534f7e767184844d9a6509046415816309977f2766cab9c72c0",
     ".github/workflows/ci.yml:275-285": "51e96e50f569dbf833ac737ca9b4c77d357226610dbc267da01fb217c2c4833e",
-    "Package.swift:1-59": "5be31bd5eec620c42812d300ae7cb22f87a73daba25f3f38d7b517ae43b01f1a",
+    "Package.swift:1-59": "fe14263575ea59bce6ccd95db86e18dcc44bd31186c2519df83180e4ee2085e4",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:16-229": "960e4bded60c3cc51e01a18d19eaaea760fdea2ee30304f3b08b9987221a7931",
     "Sources/MLX3DRuntime/MLX3DSession.swift:2-486": "91f998c17b4bbd98777a59ec38fff03fc7203770c18833577029059b15ce57ca",
     "Sources/MLX3DRuntime/MLX3DModelKey.swift:1-78": "51cb413d56915d824670cbafc4fc3854111a027b4905bbc27fb0413a4fe6a7f6",
@@ -1000,8 +1000,8 @@
     "Sources/MLX3DRuntime/Mesh.swift:5-90": "59d180ba995e42f245a7614db268d36f39ae51fec8dbbbf3f513bbc76b2abff4",
     "Sources/MLX3DRuntime/MeshExport.swift:20-743": "4c300ac57fb7823b441dded43a216b4838cffa351bc3336a10ebeb312f4072ab",
     "Examples/Integration/Sources/MLX3DExample/MLX3DExample.swift:1-18": "78726c408201d7205389776fc6798470165c619b7a76923732d9e2431e0ba0fb",
-    ".github/workflows/ci.yml:16-285": "28251f8aeab2b042c3111734341a1500a14c97bd78afe4f0df7359b4c846e553",
-    "Package.swift:25-32": "9f109542af3763147f77584eb7bbc030efed740824c0352e5c31a0ecbb13c621",
+    ".github/workflows/ci.yml:16-285": "13e1c70df6a6dc38485fa8782106e7f17d7295d7cc65d96e922f534285919919",
+    "Package.swift:25-32": "91be212651e07f4124041a75b10aaa84c8f078dfb998b65c66e78a28fa02f710",
     "Tests/MLX3DRuntimeTests/MarchingCubesTests.swift:51-92": "1bff6d12c15b82adfc466e1c2e12991804219effacf7ce99c9384f5103338839",
     "Sources/MLX3DRuntime/Mesh.swift:5-16": "c6581bfa133b9ff0ae5ff51c10c6292837fc8a260170fb1c38387721ffc255d8",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:31-39": "899b42653404566d2fd0c6a8c4227796d4c07fed9700a9aea9510fb20af9d839",
@@ -1021,10 +1021,10 @@
     "Sources/MLX3DRuntime/MLX3DRuntimeError.swift:54-56": "da1a9d6a62f79a48af78992b4a00ff8d09bc614abc59d15a36671c7b5cf0cfd8",
     "Sources/MLX3DRuntime/MeshExport.swift:81-162": "977ddd881681400e5d1353afedab9b4524113f88d485f5a1a74d6638a77661f5",
     "Examples/Integration/Sources/MLX3DExample/MLX3DExample.swift:7-17": "512c2ee9a080379487f9d3f5e3d59e122f6cb078ef2c02da8a5a2e6aee69f1f4",
-    "Package.swift:21-32": "6121873c5a1080e286e6c5b1b17c0da941cf9020b68c619278d292cb8d4df83b",
-    "Package.swift:25-28": "0dfa97448dd5035f45d2b06c421cf412bc4f185ea8ae7de7ef078f57c8fa8789",
-    "Package.swift:29-32": "89aeac3d0358fd112ed71db29e6e145345a6651c14d177e8da49f02715dd35cc",
-    "Examples/Integration/Package.swift:21-28": "9f109542af3763147f77584eb7bbc030efed740824c0352e5c31a0ecbb13c621",
+    "Package.swift:21-32": "9b3fb6406c0122fd59e48244ab2d0a9486f211c1ef13b5314d395f026c587e94",
+    "Package.swift:25-28": "005a6c22be7a9d9371203af6c1bf94f165004a53bb3a5e5d974664ead3c6f63e",
+    "Package.swift:29-32": "84b424615923df1ae1eef490da7822cf8d1d48ee20cf9664f70ba06c16f7897d",
+    "Examples/Integration/Package.swift:21-28": "91be212651e07f4124041a75b10aaa84c8f078dfb998b65c66e78a28fa02f710",
     "Examples/Integration/Package.swift:20": "4066f5ea76ef23e148ee3588c415f72cadce72779392eca9cf0697292da51263",
     "Examples/Integration/Package.swift:5-7": "0ab0eb46e0a5b32f6851a7ae7883fdf50de82dad1e52ee7823713634b319bcc6",
     "Examples/Integration/Package.swift:34": "e84ab41fdea84570c3eb703106b78b84adaa748d99906bd5e8e2265f02267b27",
@@ -1036,8 +1036,8 @@
     ".github/workflows/ci.yml:18": "9ae59d5f82b0c765727b70b1293b3ff07b70b67da4bd013119eddfcb6450dbaf",
     ".github/workflows/ci.yml:26-31": "58b3c739dee7e7701ad416902daa4de3eb172545f2a6f5979b5585df8c9949f8",
     ".github/workflows/ci.yml:40-47": "62d9951204305e9afba8dcc0580cbd780b9e147bdbe7f06047c9a7530eb5cafb",
-    "Package.swift:24-32": "529e6ab3d5dffd8f3355ed741dd68040a50b7d673d647b366aebd9622f892999",
-    ".github/workflows/ci.yml:114-147": "9ede445b392846ef703ffa9e89f48e917125f1e306563931b2032dfdb3b8aca7",
+    "Package.swift:24-32": "4075bc183061a96019956a9e5cbf2c49adb455c80884b7d08056b81ea2508623",
+    ".github/workflows/ci.yml:114-147": "0007c6fd245989b2542f5c17c50c3c496b5711dc6dddbcb85192d7afe88b268e",
     ".github/workflows/ci.yml:168": "e04ade21aa718f16f3b5815f876819c33768f3be97545f2551b3148c82c203e9",
     ".github/workflows/ci.yml:242-254": "4e3e522e90303fa68094422537ed4c04d637d6745a3df40a1cad6100d2ae29a6",
     "Tests/MLX3DRuntimeTests/ModelCacheTests.swift:234-272": "dbbe3a9ca8f3c736fce713af870a8a241bbbddf3ebcc42db622ff478fa2df12b",
@@ -1063,7 +1063,7 @@
     "Tests/MLX3DRuntimeTests/MarchingCubesTests.swift:7-175": "458b2ddd08522924e2478f468b599a9d0be1eed280e5c92c41e62f2fc30b1799",
     "Tests/MLX3DRuntimeTests/CLIExitTests.swift:6-106": "8e1ee65c7ad3444242f49fcde2d4ebd47235280096553f49fcb216ab49e9f4ea",
     "Tests/MLX3DRuntimeTests/RuntimeContractTests.swift:9-106": "f0c5dfb00aea8c37544b73a34b118a82de0aed37020a8ecc3ed6109c3a20b02a",
-    "Examples/Integration/Package.swift:1-40": "8f35935ae600d778e966ee69888f657254113c06e2c38a5a4f6a7d00424d1dd1",
+    "Examples/Integration/Package.swift:1-40": "98dbc003457d3dacb375c3b58574a6069facb1a92540087a289e293bb17fff34",
     "Sources/MLX3DRuntime/ImageBackgroundRemoval.swift:82-131": "0ac9219f2a53515da8345db0bc03901f255338285b75aa00ccb3438d313d580e",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:401-427": "815333ccb44465423794dbeda1c14aa2ac2ddb2f02e4eb6d9754d88692a74f8b",
     "Package.swift:35-43": "3a8226f7632a328a7081d5f6ab26e73ea0271413c71379433a4c4bfca23055ab",

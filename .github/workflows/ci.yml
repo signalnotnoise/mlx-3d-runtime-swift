@@ -77,9 +77,9 @@ jobs:
           resolved = json.loads(Path("Package.resolved").read_text())
           pins = {pin["identity"]: pin for pin in resolved["pins"]}
           expected = {
-              "shap-e-mlx-swift": ("https://github.com/signalnotnoise/shap-e-mlx-swift", "0.2.1"),
-              "triposr-mlx-swift": ("https://github.com/signalnotnoise/triposr-mlx-swift", "0.1.0"),
-              "mlx-swift": ("https://github.com/ml-explore/mlx-swift", "0.31.3"),
+              "shap-e-mlx-swift": ("https://github.com/signalnotnoise/shap-e-mlx-swift", "0.3.0"),
+              "triposr-mlx-swift": ("https://github.com/signalnotnoise/triposr-mlx-swift", "0.2.0"),
+              "mlx-swift": ("https://github.com/ml-explore/mlx-swift", "0.33.1"),
           }
           for identity, (prefix, minimum) in expected.items():
               pin = pins.get(identity)
@@ -128,8 +128,8 @@ jobs:
           resolved = json.loads(Path("Package.resolved").read_text())
           pins = {pin["identity"]: pin for pin in resolved["pins"]}
           for identity, (prefix, minimum) in {
-              "shap-e-mlx-swift": ("https://github.com/signalnotnoise/shap-e-mlx-swift", "0.2.1"),
-              "triposr-mlx-swift": ("https://github.com/signalnotnoise/triposr-mlx-swift", "0.1.0"),
+              "shap-e-mlx-swift": ("https://github.com/signalnotnoise/shap-e-mlx-swift", "0.3.0"),
+              "triposr-mlx-swift": ("https://github.com/signalnotnoise/triposr-mlx-swift", "0.2.0"),
           }.items():
               pin = pins[identity]
               location = pin["location"]

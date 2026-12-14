@@ -4,9 +4,9 @@ Invariants of this repository. Sibling model code is not specified here.
 
 ## Tools and mlx-swift
 
-`Package.swift:1` sets `swift-tools-version: 6.2`.
+`Package.swift:1` sets `swift-tools-version: 6.3`.
 
-`Package.swift:22-24` caps `mlx-swift` at `0.31.3..<0.31.5`. The comment states that `0.31.5` and later set Swift tools 6.3. Shap-E `0.2.1` and TripoSR `0.1.0` both declare that same range. Do not widen this package past `0.31.4`. `Package.resolved` pins Shap-E `v0.2.1` (`9f22615`). Its scalar mesh accessors read tensor bytes. This package still validates the `MLXArray` before `asArray`.
+`Package.swift:22-24` limits MLX Swift to `0.33.1..<0.34.0`. Shap-E `0.3.0` and TripoSR `0.2.0` share this range. Keep the manifests compatible when updating any of the three packages.
 
 ## Tensor layout and coordinates
 

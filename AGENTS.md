@@ -8,7 +8,7 @@ Products: library `MLX3DRuntime`, executable `MLX3DCLI`, and the separate exampl
 
 Platforms in `Package.swift:6-9`: macOS 14, iOS 17, visionOS 1. Only the macOS `xcodebuild` path has been run. iOS and visionOS are declared and have not been run.
 
-`swift-tools-version: 6.2`. `mlx-swift` is `"0.31.3"..<"0.31.5"` (`Package.swift:24`).
+`swift-tools-version: 6.3`. `mlx-swift` is `"0.33.1"..<"0.34.0"` (`Package.swift:24`).
 
 Public entry points:
 
@@ -76,7 +76,7 @@ xcodebuild build \
   CODE_SIGNING_ALLOWED=NO
 ```
 
-CI resolves Shap-E (minimum `0.2.1`) and TripoSR (minimum `0.1.0`) from GitHub after deleting the SwiftPM cache (`.github/workflows/ci.yml:49-96`). There is no `Vendor/` mirror.
+CI resolves Shap-E (minimum `0.3.0`) and TripoSR (minimum `0.2.0`) from GitHub after deleting the SwiftPM cache (`.github/workflows/ci.yml:49-96`). There is no `Vendor/` mirror.
 
 ## Zero-drift
 
