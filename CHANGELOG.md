@@ -6,6 +6,16 @@ The format is based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-14
+
+### Changed
+
+- Require Shap-E 0.2.1 in the library and integration example. This includes
+  the fixes for discarded preview and final color copies and the extra
+  geometry copies after text generation.
+
+## [0.1.1]
+
 ### Fixed
 
 - Shap-E RGBA vertex colors recorded as a flat `[4 * V]` tensor are now

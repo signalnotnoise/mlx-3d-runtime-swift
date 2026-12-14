@@ -76,7 +76,7 @@ xcodebuild build \
   CODE_SIGNING_ALLOWED=NO
 ```
 
-CI resolves the public sibling `0.1.0` tags from GitHub after deleting the SwiftPM cache (`.github/workflows/ci.yml:49-96`). There is no `Vendor/` mirror.
+CI resolves Shap-E (minimum `0.2.1`) and TripoSR (minimum `0.1.0`) from GitHub after deleting the SwiftPM cache (`.github/workflows/ci.yml:49-96`). There is no `Vendor/` mirror.
 
 ## Zero-drift
 

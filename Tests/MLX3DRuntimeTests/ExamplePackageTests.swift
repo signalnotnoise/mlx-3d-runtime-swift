@@ -25,9 +25,12 @@ struct ExamplePackageTests {
         #expect(!manifest.contains("branch: \"main\""))
         #expect(!manifest.contains("cursor/shap-e-runtime-package-ea5b"))
         #expect(!manifest.contains("cursor/triposr-mlx-swift-package-45c1"))
-        #expect(manifest.contains("from: \"0.1.0\""))
+        for package in [manifest, exampleManifest] {
+            #expect(package.contains("from: \"0.2.1\""))
+            #expect(package.contains("from: \"0.1.0\""))
+        }
         #expect(manifest.contains("\"0.31.3\"..<\"0.31.5\""))
-        #expect(readme.contains("from: \"0.1.1\""))
+        #expect(readme.contains("from: \"0.1.2\""))
         #expect(readme.contains("https://huggingface.co/signalNotNoise/shap-e-mlx"))
         #expect(readme.contains("https://huggingface.co/signalNotNoise/triposr-mlx"))
 

@@ -9,7 +9,7 @@ signalnotnoise maintains this project. It is an integration layer over those two
 
 ## Install
 
-`Package.swift` depends on `shap-e-mlx-swift` and `triposr-mlx-swift` from `0.1.0`. This package is tagged v0.1.1, so the snippet uses that version:
+MLX3DRuntime 0.1.2 requires Shap-E 0.2.1 or later and TripoSR 0.1.0 or later within their SwiftPM compatibility ranges.
 
 ```swift
 // swift-tools-version: 6.2
@@ -23,7 +23,7 @@ let package = Package(
         .visionOS(.v1),
     ],
     dependencies: [
-        .package(url: "https://github.com/signalnotnoise/mlx-3d-runtime-swift.git", from: "0.1.1"),
+        .package(url: "https://github.com/signalnotnoise/mlx-3d-runtime-swift.git", from: "0.1.2"),
     ],
     targets: [
         .target(
@@ -38,7 +38,7 @@ let package = Package(
 
 `mlx-swift` is declared as `0.31.3..<0.31.5`. Both public sibling manifests use that same range. `0.31.5` and later set Swift tools 6.3.
 
-Dependencies are the public GitHub URLs, not local paths. CI deletes the SwiftPM cache and resolves sibling `0.1.0` tags from GitHub before it builds.
+Dependencies are the public GitHub URLs, not local paths. CI deletes the SwiftPM cache and checks both dependency versions after resolving from GitHub before it builds.
 
 | Product | Kind |
 | --- | --- |

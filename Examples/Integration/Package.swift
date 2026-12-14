@@ -20,7 +20,7 @@ let package = Package(
         .package(path: "../.."),
         .package(
             url: "https://github.com/signalnotnoise/shap-e-mlx-swift.git",
-            from: "0.1.0"
+            from: "0.2.1"
         ),
         .package(
             url: "https://github.com/signalnotnoise/triposr-mlx-swift.git",

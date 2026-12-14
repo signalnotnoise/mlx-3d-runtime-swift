@@ -77,11 +77,11 @@ jobs:
           resolved = json.loads(Path("Package.resolved").read_text())
           pins = {pin["identity"]: pin for pin in resolved["pins"]}
           expected = {
-              "shap-e-mlx-swift": "https://github.com/signalnotnoise/shap-e-mlx-swift",
-              "triposr-mlx-swift": "https://github.com/signalnotnoise/triposr-mlx-swift",
-              "mlx-swift": "https://github.com/ml-explore/mlx-swift",
+              "shap-e-mlx-swift": ("https://github.com/signalnotnoise/shap-e-mlx-swift", "0.2.1"),
+              "triposr-mlx-swift": ("https://github.com/signalnotnoise/triposr-mlx-swift", "0.1.0"),
+              "mlx-swift": ("https://github.com/ml-explore/mlx-swift", "0.31.3"),
           }
-          for identity, prefix in expected.items():
+          for identity, (prefix, minimum) in expected.items():
               pin = pins.get(identity)
               if pin is None:
                   sys.exit(f"missing pin {identity}")
@@ -89,8 +89,8 @@ jobs:
               if not location.startswith(prefix) or location.startswith("file:"):
                   sys.exit(f"{identity} did not resolve from GitHub: {location}")
               state = pin["state"]
-              if identity != "mlx-swift" and state.get("version") != "0.1.0":
-                  sys.exit(f"{identity} version is {state.get('version')!r}, expected 0.1.0")
+              if tuple(map(int, state["version"].split("."))) < tuple(map(int, minimum.split("."))):
+                  sys.exit(f"{identity} version is {state.get('version')!r}, expected at least {minimum}")
               revision = state.get("revision", "")
               print(f"resolved {identity} {revision} {location}")
           PY
@@ -127,14 +127,14 @@ jobs:
 
           resolved = json.loads(Path("Package.resolved").read_text())
           pins = {pin["identity"]: pin for pin in resolved["pins"]}
-          for identity, prefix in {
-              "shap-e-mlx-swift": "https://github.com/signalnotnoise/shap-e-mlx-swift",
-              "triposr-mlx-swift": "https://github.com/signalnotnoise/triposr-mlx-swift",
+          for identity, (prefix, minimum) in {
+              "shap-e-mlx-swift": ("https://github.com/signalnotnoise/shap-e-mlx-swift", "0.2.1"),
+              "triposr-mlx-swift": ("https://github.com/signalnotnoise/triposr-mlx-swift", "0.1.0"),
           }.items():
               pin = pins[identity]
               location = pin["location"]
-              if not location.startswith(prefix) or pin["state"].get("version") != "0.1.0":
-                  sys.exit(f"example {identity} did not resolve 0.1.0 from GitHub: {pin}")
+              if not location.startswith(prefix) or tuple(map(int, pin["state"]["version"].split("."))) < tuple(map(int, minimum.split("."))):
+                  sys.exit(f"example {identity} did not resolve at least {minimum} from GitHub: {pin}")
               print(f"example resolved {identity} {pin['state']['revision']} {location}")
           PY
           xcodebuild build \

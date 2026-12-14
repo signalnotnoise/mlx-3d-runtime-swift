@@ -1,5 +1,5 @@
 {
-  "originHash" : "d8e45ee183150d5e89db43208e6d149e5224a1ad3fcdb4d209596ac0bf69c907",
+  "originHash" : "5be31bd5eec620c42812d300ae7cb22f87a73daba25f3f38d7b517ae43b01f1a",
   "pins" : [
     {
       "identity" : "mlx-swift",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/signalnotnoise/shap-e-mlx-swift.git",
       "state" : {
-        "revision" : "962403e2ccef75a10c084c09c70c92899e93d328",
-        "version" : "0.1.0"
+        "revision" : "9f2261504d6b2c4f9995f49e3ec11d9726c1d499",
+        "version" : "0.2.1"
       }
     },
     {
