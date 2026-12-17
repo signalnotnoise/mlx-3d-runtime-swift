@@ -51,6 +51,8 @@ struct MLX3DCLI {
             try await runText(Array(arguments.dropFirst()))
         case "image":
             try runImage(Array(arguments.dropFirst()))
+        case "flito":
+            try await runFLiTo(Array(arguments.dropFirst()))
         case "--help", "-h":
             print(helpText)
         default:
@@ -244,12 +246,41 @@ struct FlagParser {
     }
 }
 
+let flitoHelp = "MLX3DCLI flito --input <image> --bundle <directory> [--precision float32|bfloat16|float16] [--output splats.ply]"
+
+extension MLX3DCLI {
+    static func runFLiTo(_ arguments: [String]) async throws {
+        let parser = try FlagParser(arguments: arguments, valued: ["input", "bundle", "precision", "output"])
+        if parser.help {
+            print(flitoHelp)
+            return
+        }
+        guard let input = parser.values["input"], !input.isEmpty,
+              let bundle = parser.values["bundle"] ?? environment("FLITO_BUNDLE"), !bundle.isEmpty else {
+            throw CLIError.failed(flitoHelp)
+        }
+        guard let precision = GaussianPrecision(rawValue: parser.values["precision"] ?? "float32") else {
+            throw CLIError.failed("--precision must be float32, bfloat16 or float16")
+        }
+        let output = URL(fileURLWithPath: parser.values["output"] ?? "splats.ply")
+        guard output.pathExtension.lowercased() == "ply" else {
+            throw CLIError.failed("FLiTo requires a .ply output")
+        }
+        let result = try await MLX3DRuntime.imageToGaussians(
+            imageURL: URL(fileURLWithPath: input), modelBundleURL: URL(fileURLWithPath: bundle),
+            options: .init(generation: .init(precision: precision)))
+        try result.writePLY(to: output)
+        print("\(result.count) Gaussians from \(result.occupiedVoxelCount) voxels written to \(output.path)")
+    }
+}
+
 let helpText = """
-mlx-3d — text-to-3D (Shap-E) and image-to-3D (TripoSR) on Apple Silicon
+mlx-3d — text-to-3D (Shap-E) and image-to-3D (TripoSR and FLiTo) on Apple Silicon
 
 Usage:
   MLX3DCLI text --prompt <text> --bundle <runtime-bundle> [options]
   MLX3DCLI image --input <image> --weights <triposr_swift_ready.safetensors> [options]
+  \(flitoHelp)
   MLX3DCLI --help
 
 text options:

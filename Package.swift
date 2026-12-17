@@ -19,17 +19,18 @@ let package = Package(
         ),
     ],
     dependencies: [
-        // Keep one MLX version across the runtime and both model packages.
+        // Keep one MLX version across the runtime and all three model packages.
         // Limit updates to the tested 0.33 series.
         .package(url: "https://github.com/ml-explore/mlx-swift", "0.33.1"..<"0.34.0"),
         .package(
             url: "https://github.com/signalnotnoise/shap-e-mlx-swift.git",
-            from: "0.3.0"
+            from: "0.4.0"
         ),
         .package(
             url: "https://github.com/signalnotnoise/triposr-mlx-swift.git",
             from: "0.2.0"
         ),
+        .package(url: "https://github.com/signalnotnoise/flito-mlx-swift.git", from: "0.1.0"),
     ],
     targets: [
         .target(
@@ -39,6 +40,7 @@ let package = Package(
                 .product(name: "MLXNN", package: "mlx-swift"),
                 .product(name: "ShapERuntime", package: "shap-e-mlx-swift"),
                 .product(name: "TripoSRRuntime", package: "triposr-mlx-swift"),
+                .product(name: "FLiToRuntime", package: "flito-mlx-swift"),
             ]
         ),
         .executableTarget(
@@ -53,6 +55,7 @@ let package = Package(
                 .product(name: "MLX", package: "mlx-swift"),
                 .product(name: "ShapERuntime", package: "shap-e-mlx-swift"),
                 .product(name: "TripoSRRuntime", package: "triposr-mlx-swift"),
+                .product(name: "FLiToRuntime", package: "flito-mlx-swift"),
             ]
         ),
     ]

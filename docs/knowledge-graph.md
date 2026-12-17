@@ -2,7 +2,7 @@
 
 `verified_commit` `4d5c73ee1ad4581ede2e87fae6678b4ca51abf69` on `cursor/mlx-3d-runtime-swift-5003` is a label. `scripts/verify_docs.py` does not require it to be an ancestor of `HEAD`. It hashes the cited lines in the working tree. Sibling modules are external and have no line numbers here.
 
-The runtime and example require Shap-E 0.3.0 or later and TripoSR 0.2.0 or later within their SwiftPM compatibility ranges (`Package.swift:25-32`, `Examples/Integration/Package.swift:21-28`).
+The runtime and example use Shap-E 0.4.0 for batched slab streaming, TripoSR 0.2.0 and FLiTo 0.1.0 (`Package.swift:25-33`, `Examples/Integration/Package.swift:21-29`).
 
 ```mermaid
 flowchart TD
@@ -22,6 +22,7 @@ flowchart TD
     TRIPO[TripoSRRuntime]
   end
   CLI --> API
+  SESSION --> FLITO[FLiToRuntime] --> SPLATS[GaussianSplats]
   API -->|throwaway session| SESSION
   SESSION -->|cached text prompt| SHAPE
   SHAPE -->|positions and faces| MESH
@@ -43,12 +44,12 @@ flowchart TD
 
 | Task | Location |
 | --- | --- |
-| Package pins and products | `Package.swift:1-59` |
+| Package pins and products | `Package.swift:1-62` |
 | Text-to-mesh options and call | `Sources/MLX3DRuntime/MLX3DRuntime.swift:16-229` |
-| Caller-owned loaded-model session | `Sources/MLX3DRuntime/MLX3DSession.swift:2-486` |
+| Caller-owned loaded-model session | `Sources/MLX3DRuntime/MLX3DSession.swift:2-500` |
 | Generation progress event | `Sources/MLX3DRuntime/GenerationProgress.swift#MLX3DGenerationEvent` |
 | Shap-E partial array guard | `Sources/MLX3DRuntime/ShapEMeshArrays.swift#ShapEMeshArrays` |
-| Model key | `Sources/MLX3DRuntime/MLX3DModelKey.swift:1-78` |
+| Model key | `Sources/MLX3DRuntime/MLX3DModelKey.swift:1-92` |
 | In-memory load cache | `Sources/MLX3DRuntime/MLX3DModelCache.swift:1-168` |
 | Shap-E image options and call | `Sources/MLX3DRuntime/MLX3DRuntime.swift#ShapEImageToMeshOptions` |
 | Image decode | `Sources/MLX3DRuntime/ImageTensor.swift#ImageTensor` |
@@ -65,8 +66,13 @@ flowchart TD
 | Mesh topology | `Sources/MLX3DRuntime/Mesh.swift:5-90` |
 | OBJ, PLY, and USDZ | `Sources/MLX3DRuntime/MeshExport.swift:20-743` |
 | CLI | `Sources/MLX3DCLI/MLX3DCLI.swift#MLX3DCLI` |
-| Example link check | `Examples/Integration/Sources/MLX3DExample/MLX3DExample.swift:1-18` |
-| CI | `.github/workflows/ci.yml:16-285` |
+| Example link check | `Examples/Integration/Sources/MLX3DExample/MLX3DExample.swift:1-20` |
+| CI | `.github/workflows/ci.yml:16-287` |
 | App-hosted USDZ tests | `Examples/ExportHost/ExportHostTests/USDZHostTests.swift#USDZHostTests` |
-| Public sibling version pins | `Package.swift:25-32` |
+| Public sibling version pins | `Package.swift:25-33` |
 | Ellipsoid test | `Tests/MLX3DRuntimeTests/MarchingCubesTests.swift:51-92` |
+
+## FLiTo Gaussian splats
+
+- `Sources/MLX3DRuntime/GaussianSplats.swift:1-125` implements session and static image generation, progress forwarding, snapshots and binary PLY export.
+- `Tests/MLX3DRuntimeTests/GaussianSplatsTests.swift:1-58` covers precision keys, PLY bytes and one-step inference.

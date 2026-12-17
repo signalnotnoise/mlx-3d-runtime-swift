@@ -3,13 +3,13 @@
 [![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fsignalnotnoise%2Fmlx-3d-runtime-swift%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/signalnotnoise/mlx-3d-runtime-swift)
 [![](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fsignalnotnoise%2Fmlx-3d-runtime-swift%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/signalnotnoise/mlx-3d-runtime-swift)
 
-Swift package for text-to-3D and image-to-3D on Apple Silicon. Text prompts go through [shap-e-mlx-swift](https://github.com/signalnotnoise/shap-e-mlx-swift) (`ShapERuntime`). Images go through [triposr-mlx-swift](https://github.com/signalnotnoise/triposr-mlx-swift) (`TripoSRRuntime`). Both paths return one `Mesh`. Export writes OBJ+MTL, PLY, or USDZ.
+Swift package for text-to-3D and image-to-3D on Apple Silicon. Text prompts go through [shap-e-mlx-swift](https://github.com/signalnotnoise/shap-e-mlx-swift) (`ShapERuntime`). Images go through [triposr-mlx-swift](https://github.com/signalnotnoise/triposr-mlx-swift) (`TripoSRRuntime`). These paths return a `Mesh`. [FLiTo](https://github.com/signalnotnoise/flito-mlx-swift) generates Gaussian splats from an image and exports binary PLY. Export writes OBJ+MTL, PLY, or USDZ.
 
-signalnotnoise maintains this project. It is an integration layer over those two packages. It does not modify them.
+signalnotnoise maintains this project. It is an integration layer over these three packages. It does not modify them.
 
 ## Install
 
-MLX3DRuntime 0.2.0 requires Shap-E 0.3.0 or later and TripoSR 0.2.0 or later within their SwiftPM compatibility ranges.
+MLX3DRuntime 0.3.0 requires Shap-E 0.4.0, TripoSR 0.2.0 and FLiTo 0.1.0 or later within their SwiftPM compatibility ranges.
 
 ```swift
 // swift-tools-version: 6.3
@@ -23,7 +23,7 @@ let package = Package(
         .visionOS(.v1),
     ],
     dependencies: [
-        .package(url: "https://github.com/signalnotnoise/mlx-3d-runtime-swift.git", from: "0.2.0"),
+        .package(url: "https://github.com/signalnotnoise/mlx-3d-runtime-swift.git", from: "0.3.0"),
     ],
     targets: [
         .target(
@@ -38,7 +38,7 @@ let package = Package(
 
 Swift 6.3 or later is required. All three packages use MLX Swift `0.33.1..<0.34.0`. Projects on Swift 6.2 can stay on MLX3DRuntime 0.1.2 with MLX Swift 0.31.4.
 
-Dependencies are the public GitHub URLs, not local paths. CI deletes the SwiftPM cache and checks both dependency versions after resolving from GitHub before it builds.
+Dependencies are the public GitHub URLs, not local paths. CI deletes the SwiftPM cache and checks all dependency versions after resolving from GitHub before it builds.
 
 | Product | Kind |
 | --- | --- |
@@ -127,7 +127,7 @@ xcodebuild build \
   CODE_SIGNING_ALLOWED=NO
 ```
 
-The example does not load weights. It is the check that both sibling products link together.
+The example does not load weights. It is the check that all three model products link together.
 
 ## Public API
 
@@ -258,3 +258,23 @@ Shap-E and TripoSR weight files stay outside git. A full text-to-mesh or image-t
 MIT, Copyright (c) 2026 Ismael Alex Otero. See [LICENSE](LICENSE).
 
 Upstream Shap-E is MIT, Copyright (c) 2023 OpenAI. Upstream TripoSR is MIT, Copyright (c) 2024 Tripo AI & Stability AI. The OBJ+MTL and USDZ writer is adapted from Mesquette, MIT, Copyright (c) 2026 signalnotnoise. Attribution is in [NOTICE](NOTICE).
+
+## Image to Gaussian splats with FLiTo
+
+Use a converted FLiTo bundle directory and an image with a transparent background.
+
+```sh
+MLX3DCLI flito --input demo.png --bundle /path/to/flito_1step_bundle --precision bfloat16 --output splats.ply
+```
+
+The CLI also accepts `FLITO_BUNDLE` in place of `--bundle`. Precision defaults to float32.
+
+```swift
+let session = MLX3DSession()
+let splats = try await session.imageToGaussians(
+    imageURL: imageURL, modelBundleURL: bundleURL,
+    options: .init(generation: .init(precision: .bfloat16)))
+try splats.writePLY(to: outputURL)
+```
+
+Use the same session and precision to reuse weights. Both the URL and CGImage overloads preserve input transparency by default. Set `applyForegroundCutout` to request a Vision cutout.

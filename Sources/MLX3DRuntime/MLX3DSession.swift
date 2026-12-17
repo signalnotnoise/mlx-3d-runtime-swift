@@ -39,6 +39,8 @@ public final class MLX3DSession: Sendable {
     private let shapECache: MLX3DModelCache<any SessionShapE>
     private let tripoCache: MLX3DModelCache<any SessionTripoSR>
 
+    let flitoCache = MLX3DModelCache<SessionFLiTo> { try SessionFLiTo(key: $0) }
+
     public convenience init() {
         self.init(
             shapELoader: { key in try Self.loadShapE(key) },
@@ -63,6 +65,8 @@ public final class MLX3DSession: Sendable {
             _ = try await shapECache.model(for: key)
         case .tripoSR:
             _ = try await tripoCache.model(for: key)
+        case .flito:
+            _ = try await flitoCache.model(for: key)
         }
     }
 
@@ -73,6 +77,8 @@ public final class MLX3DSession: Sendable {
             await shapECache.unload(key)
         case .tripoSR:
             await tripoCache.unload(key)
+        case .flito:
+            await flitoCache.unload(key)
         }
     }
 
@@ -80,6 +86,7 @@ public final class MLX3DSession: Sendable {
     public func unloadAll() async {
         await shapECache.unloadAll()
         await tripoCache.unloadAll()
+        await flitoCache.unloadAll()
     }
 
     /// Drops a ready model. Does not invalidate an in-flight load.
@@ -89,6 +96,8 @@ public final class MLX3DSession: Sendable {
             await shapECache.evict(key)
         case .tripoSR:
             await tripoCache.evict(key)
+        case .flito:
+            await flitoCache.evict(key)
         }
     }
 
@@ -96,6 +105,7 @@ public final class MLX3DSession: Sendable {
     public func evictAll() async {
         await shapECache.evictAll()
         await tripoCache.evictAll()
+        await flitoCache.evictAll()
     }
 
     /// How many times this session started a new load for `backend`.
@@ -106,6 +116,8 @@ public final class MLX3DSession: Sendable {
             await shapECache.loadsStarted
         case .tripoSR:
             await tripoCache.loadsStarted
+        case .flito:
+            await flitoCache.loadsStarted
         }
     }
 
@@ -447,6 +459,7 @@ extension ShapERuntime: SessionShapE {
             seed: options.seed,
             useMetalMarchingCubes: options.useMetalMarchingCubes,
             progressInterval: options.progressInterval,
+            meshExtraction: .slabStreaming(depth: 8),
             progress: MLX3DRuntime.shapEProgress(progress)
         )
         return try MLX3DRuntime.meshes(from: generated)
@@ -469,6 +482,7 @@ extension ShapERuntime: SessionShapE {
             seed: options.seed,
             useMetalMarchingCubes: options.useMetalMarchingCubes,
             progressInterval: options.progressInterval,
+            meshExtraction: .slabStreaming(depth: 8),
             progress: MLX3DRuntime.shapEProgress(progress)
         )
         return try MLX3DRuntime.meshes(from: generated)

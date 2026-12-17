@@ -1,6 +1,15 @@
 {
-  "originHash" : "fe14263575ea59bce6ccd95db86e18dcc44bd31186c2519df83180e4ee2085e4",
+  "originHash" : "eef0431ef0a5a5c3d2b769dbc02adc4074758e5f33da7afb1895e725b3ef5b05",
   "pins" : [
+    {
+      "identity" : "flito-mlx-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/signalnotnoise/flito-mlx-swift.git",
+      "state" : {
+        "revision" : "0420d7d2aac22bce0196b4cd605ab2c35b1c55db",
+        "version" : "0.1.0"
+      }
+    },
     {
       "identity" : "mlx-swift",
       "kind" : "remoteSourceControl",
@@ -15,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/signalnotnoise/shap-e-mlx-swift.git",
       "state" : {
-        "revision" : "92f517c919faa964d21c660f76734496277cebbe",
-        "version" : "0.3.0"
+        "revision" : "cf0ecf71cbf024360d64bfac6c14ebc3d0239f7f",
+        "version" : "0.4.0"
       }
     },
     {

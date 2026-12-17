@@ -6,9 +6,9 @@ Do not use `swift build` or `swift test`. Metal's `default.metallib` comes from 
 
 CI runs on `macos-26` (`.github/workflows/ci.yml:18`) and selects `Xcode_26.6` when that app is present (`.github/workflows/ci.yml:26-31`). It installs the Metal toolchain if `xcodebuild -showComponent MetalToolchain` fails (`.github/workflows/ci.yml:40-47`).
 
-The job deletes the SwiftPM and DerivedData caches, then runs `xcodebuild -resolvePackageDependencies` into an empty directory (`.github/workflows/ci.yml:49-96`). It refuses to continue if `git url.insteadOf` is set, and it checks that `shap-e-mlx-swift`, `triposr-mlx-swift`, and `mlx-swift` resolved from their GitHub URLs, with minimum versions of `0.3.0`, `0.2.0`, and `0.33.1` respectively. `Package.swift` lists those URLs (`Package.swift:24-32`).
+The job deletes the SwiftPM and DerivedData caches, then runs `xcodebuild -resolvePackageDependencies` into an empty directory (`.github/workflows/ci.yml:49-97`). It refuses to continue if `git url.insteadOf` is set, and it checks that flito-mlx-swift, `shap-e-mlx-swift`, `triposr-mlx-swift`, and `mlx-swift` resolved from their GitHub URLs, with minimum versions of 0.1.0, `0.4.0`, `0.2.0`, and `0.33.1` respectively. `Package.swift` lists those URLs (`Package.swift:24-33`).
 
-Test command in CI (`.github/workflows/ci.yml:104-112`):
+Test command in CI (`.github/workflows/ci.yml:105-113`):
 
 ```bash
 xcodebuild test \
@@ -20,7 +20,7 @@ xcodebuild test \
   CODE_SIGNING_ALLOWED=NO
 ```
 
-The example resolves into a second empty checkout directory, requires the same sibling minimum versions, and then builds (`.github/workflows/ci.yml:114-147`), from `Examples/Integration`:
+The example resolves into a second empty checkout directory, requires the same sibling minimum versions, and then builds (`.github/workflows/ci.yml:115-149`), from `Examples/Integration`:
 
 ```bash
 xcodebuild build \
@@ -31,13 +31,13 @@ xcodebuild build \
   CODE_SIGNING_ALLOWED=NO
 ```
 
-`MLX3DRuntimeTests` depends on target `MLX3DCLI` (`Package.swift:48-56`), so the test scheme builds the CLI. A direct CLI build uses `-scheme MLX3DCLI` as in [AGENTS.md](../../AGENTS.md). That scheme name was not a separate CI step in `.github/workflows/ci.yml`.
+`MLX3DRuntimeTests` depends on target `MLX3DCLI` (`Package.swift:50-59`), so the test scheme builds the CLI. A direct CLI build uses `-scheme MLX3DCLI` as in [AGENTS.md](../../AGENTS.md). That scheme name was not a separate CI step in `.github/workflows/ci.yml`.
 
 `scripts/verify_docs.py` checks doc anchors. CI runs it after the example build.
 
-A second job, `ios-simulator`, runs on the same `macos-26` runner (`.github/workflows/ci.yml:168`). It resolves from GitHub into an empty cache, picks an available iPhone simulator, and runs `xcodebuild test -destination 'platform=iOS Simulator,...'` (`.github/workflows/ci.yml:242-254`) for `uiImageOrientationMapsToCGImagePropertyOrientation`, `uiImageRemoveBackgroundNormalizesEveryOrientation`, `sessionUIImageCutoutPathFeedsUprightPixels`, and `sessionUIImageSkippedAndFallbackPathsFeedUprightPixels`. The rest of the package suite stays on the macOS job because MLX startup crashes the iOS simulator test runner. The macOS job does not compile UIKit.
+A second job, `ios-simulator`, runs on the same `macos-26` runner (`.github/workflows/ci.yml:170`). It resolves from GitHub into an empty cache, picks an available iPhone simulator, and runs `xcodebuild test -destination 'platform=iOS Simulator,...'` (`.github/workflows/ci.yml:244-256`) for `uiImageOrientationMapsToCGImagePropertyOrientation`, `uiImageRemoveBackgroundNormalizesEveryOrientation`, `sessionUIImageCutoutPathFeedsUprightPixels`, and `sessionUIImageSkippedAndFallbackPathsFeedUprightPixels`. The rest of the package suite stays on the macOS job because MLX startup crashes the iOS simulator test runner. The macOS job does not compile UIKit.
 
-Model I/O does not export the `usdz` extension, in the SwiftPM `xctest` process or in an app host. The package tests still check that `writeUSDZ` produces a 64-byte-aligned zip. Reading that file back through Model I/O and RealityKit runs in `ExportHost` (`Examples/ExportHost/ExportHostTests/USDZHostTests.swift#USDZHostTests`). The macOS host command is `.github/workflows/ci.yml:149-162`. The iOS Simulator host command is `.github/workflows/ci.yml:275-285`. `MLX3DCLI` does not write USDZ.
+Model I/O does not export the `usdz` extension, in the SwiftPM `xctest` process or in an app host. The package tests still check that `writeUSDZ` produces a 64-byte-aligned zip. Reading that file back through Model I/O and RealityKit runs in `ExportHost` (`Examples/ExportHost/ExportHostTests/USDZHostTests.swift#USDZHostTests`). The macOS host command is `.github/workflows/ci.yml:151-164`. The iOS Simulator host command is `.github/workflows/ci.yml:277-287`. `MLX3DCLI` does not write USDZ.
 
 ## What the tests cover
 
@@ -61,3 +61,7 @@ Model I/O does not export the `usdz` extension, in the SwiftPM `xctest` process 
 `PublishedWeightTests` only calls `loadWeights` or `ShapERuntime` init. It does not generate a mesh (`Tests/MLX3DRuntimeTests/RuntimeContractTests.swift:47-64`).
 
 The green macOS run on commit `4d5c73ee1ad4581ede2e87fae6678b4ca51abf69` passed these suites and skipped the two weight tests. That run URL is `https://github.com/signalnotnoise/mlx-3d-runtime-swift/actions/runs/45852915411`.
+
+## FLiTo tests
+
+The package suite checks precision keys and PLY export. Set `TEST_RUNNER_FLITO_BUNDLE` to the one-step bundle directory and `TEST_RUNNER_FLITO_IMAGE` to a foreground image for the bfloat16 inference, cache reuse and progress test in `Tests/MLX3DRuntimeTests/GaussianSplatsTests.swift#GaussianSplatsTests`.

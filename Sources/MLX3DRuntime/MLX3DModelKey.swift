@@ -1,9 +1,11 @@
 import Foundation
+import FLiToRuntime
 
 /// Which runtime a cached model belongs to.
 public enum MLX3DBackend: String, Sendable, Hashable, Codable {
     case shapE
     case tripoSR
+    case flito
 
     public var label: String {
         switch self {
@@ -11,6 +13,8 @@ public enum MLX3DBackend: String, Sendable, Hashable, Codable {
             return "shap-e"
         case .tripoSR:
             return "triposr"
+        case .flito:
+            return "flito"
         }
     }
 }
@@ -31,6 +35,14 @@ public struct MLX3DModelKey: Sendable, Hashable {
     public let bundleURL: URL
     /// Files the loader reads besides ``bundleURL``.
     public let auxiliaryURLs: [URL]
+
+    public private(set) var flitoPrecision: GaussianPrecision = .float32
+
+    public static func flito(modelBundleURL: URL, precision: GaussianPrecision = .float32) -> Self {
+        var key = Self(backend: .flito, bundleURL: modelBundleURL)
+        key.flitoPrecision = precision
+        return key
+    }
 
     public init(backend: MLX3DBackend, bundleURL: URL, auxiliaryURLs: [URL] = []) {
         self.backend = backend
@@ -54,12 +66,14 @@ public struct MLX3DModelKey: Sendable, Hashable {
     }
 
     public static func == (lhs: MLX3DModelKey, rhs: MLX3DModelKey) -> Bool {
-        lhs.backend == rhs.backend
+        guard lhs.flitoPrecision == rhs.flitoPrecision else { return false }
+        return lhs.backend == rhs.backend
             && lhs.bundleURL.path == rhs.bundleURL.path
             && lhs.auxiliaryURLs.map(\.path) == rhs.auxiliaryURLs.map(\.path)
     }
 
     public func hash(into hasher: inout Hasher) {
+        hasher.combine(flitoPrecision)
         hasher.combine(backend)
         hasher.combine(bundleURL.path)
         hasher.combine(auxiliaryURLs.map(\.path))
