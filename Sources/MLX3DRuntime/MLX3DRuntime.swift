@@ -6,10 +6,9 @@ import os
 import ShapERuntime
 import TripoSRRuntime
 
-/// Same subsystem and category Mesquette uses at the cutout call site
-/// (`ContentViewViewModel.swift` and the image pickers, commit 971d381e).
+/// Logs image preparation failures under the host bundle ID when available.
 private let imagePreparationLogger = Logger(
-    subsystem: Bundle.main.bundleIdentifier ?? "com.visionarydevops.Mesquette",
+    subsystem: Bundle.main.bundleIdentifier ?? "org.signalnotnoise.MLX3DRuntime",
     category: "image"
 )
 
@@ -51,15 +50,9 @@ public struct TextToMeshOptions: Sendable {
 
 /// What `imageToMesh(cgImage:)` does when `foregroundCutout` returns nil or throws.
 ///
-/// The default is ``strict``. That keeps the throw this entry already had: a missing
-/// subject is visible to the caller. Mesquette passes ``fallbackToOriginal``.
+/// The default is ``strict``, which reports missing subjects and processing errors.
 public enum CutoutFailurePolicy: Sendable, Equatable {
-    /// Log and pass the original `CGImage` through. Matches Mesquette
-    /// `ContentViewViewModel.swift` lines 198–211 at commit 971d381e: a nil cutout
-    /// logs "Foreground cutout returned nil; TripoSR will use the unprepared image",
-    /// and a thrown error logs "Foreground cutout failed, using unprepared image:"
-    /// plus `error.localizedDescription`. Either way the original image is the one
-    /// composited over gray.
+    /// Log the failure and composite the original image over gray.
     case fallbackToOriginal
     /// A nil cutout throws `imageUnsupported`. A thrown error propagates.
     case strict
@@ -67,14 +60,8 @@ public enum CutoutFailurePolicy: Sendable, Equatable {
 
 /// Shap-E image-to-mesh options. Not used by any TripoSR entry.
 ///
-/// Defaults follow Mesquette's image mode at commit 971d381e: guidance 3
-/// (`AppModel.resetGenerationParameters`), 32 steps and grid 64
-/// (`QualityPreset.standard`), seed 0, batch 1, Metal marching cubes on
-/// (`QualityPreset.standard.usesGPUForFinalExtract`), live partials off
-/// (`enableLivePartials` is false, so `progressInterval` is 0), and query batch
-/// 4096 on macOS or 1024 elsewhere (`AppModel`). `sigmaMin` and `sigmaMax` are
-/// the values `ShapERuntime.generate(image:)` already uses; Mesquette does not
-/// override them.
+/// By default, generation uses guidance 3, 32 steps, a 64³ grid, and seed 0.
+/// Metal marching cubes is enabled. Set a positive `progressInterval` for partial meshes.
 public struct ShapEImageToMeshOptions: Sendable {
     public var batchSize: Int
     public var guidanceScale: Float
@@ -89,7 +76,7 @@ public struct ShapEImageToMeshOptions: Sendable {
     /// Upper bound checked before the Shap-E bundle is opened.
     public var maximumGridSize: Int
     /// When true, `imageToMeshShapE` runs the white-background `removeBackground` prep.
-    /// A nil or thrown removal keeps the original image (Mesquette's image pickers).
+    /// A nil or thrown removal keeps the original image.
     /// This flag is never read by TripoSR.
     public var applyWhiteBackgroundRemoval: Bool
 
@@ -98,7 +85,7 @@ public struct ShapEImageToMeshOptions: Sendable {
         guidanceScale: Float = 3,
         numInferenceSteps: Int = 32,
         gridSize: Int = 64,
-        queryBatchSize: Int = ShapEImageToMeshOptions.mesquetteQueryBatchSize,
+        queryBatchSize: Int = ShapEImageToMeshOptions.defaultQueryBatchSize,
         seed: Int = 0,
         sigmaMin: Float = 0.002,
         sigmaMax: Float = 160,
@@ -121,8 +108,8 @@ public struct ShapEImageToMeshOptions: Sendable {
         self.applyWhiteBackgroundRemoval = applyWhiteBackgroundRemoval
     }
 
-    /// `AppModel` query batch: 4096 on macOS, 1024 on iOS and visionOS.
-    public static var mesquetteQueryBatchSize: Int {
+    /// Default number of points per query on macOS (4096) and other platforms (1024).
+    public static var defaultQueryBatchSize: Int {
         #if os(macOS)
         4096
         #else
@@ -133,7 +120,6 @@ public struct ShapEImageToMeshOptions: Sendable {
 
 public struct ImageToMeshOptions: Sendable {
     /// Density grid resolution. The default is 128. A caller passes its own value.
-    /// Mesquette's previous TripoSR facade used 256.
     public var gridSize: Int
     public var threshold: Float
     public var queryBatchSize: Int
@@ -263,7 +249,7 @@ public enum MLX3DRuntime {
     /// then composites it over gray (`background` 0.5) using `options.resizeMode`.
     /// ``CutoutFailurePolicy/strict``
     /// (the default) throws when Vision returns nil or throws. ``CutoutFailurePolicy/fallbackToOriginal``
-    /// logs and passes the original image, matching Mesquette. Set the cutout flag
+    /// logs and passes the original image. Set the cutout flag
     /// false for an image that is already prepared. This path never calls `removeBackground`.
     public static func imageToMesh(
         cgImage: CGImage,
@@ -306,8 +292,8 @@ public enum MLX3DRuntime {
     ///
     /// When `options.applyWhiteBackgroundRemoval` is true (the default), this runs
     /// `ImageBackgroundRemoval.removeBackground` (mask composited on solid white).
-    /// A nil mask or a thrown error keeps the original image and, on a throw, logs
-    /// Mesquette's picker message. The flag false skips that prep. The resulting
+    /// Keep the original image if removal fails and log any thrown error.
+    /// Set the flag to false to skip preprocessing. The resulting
     /// image is passed to `ShapERuntime.generate(image:)`. `progress` receives
     /// Shap-E's phase and step. Partial meshes ride along only when
     /// `options.progressInterval` is greater than zero. This method never calls
@@ -397,7 +383,7 @@ public enum MLX3DRuntime {
     }
 
     /// Applies ``CutoutFailurePolicy`` to one `foregroundCutout` result.
-    /// Fallback logs the two Mesquette strings and returns `source`.
+    /// Fallback logs the cutout failure and returns `source`.
     static func resolveForegroundCutout(
         source: CGImage,
         outcome: Result<CGImage?, Error>,
@@ -424,8 +410,7 @@ public enum MLX3DRuntime {
     }
 
     /// White-background prep for Shap-E. `removeBackground` nil uses the copied helper.
-    /// A nil result keeps `cgImage` with no log. A throw logs Mesquette's picker message
-    /// (`MacChatPanelView.pickImage`, commit 971d381e) and keeps `cgImage`.
+    /// Keep the original image if removal fails. Only thrown errors are logged.
     static func prepareShapEImage(
         _ cgImage: CGImage,
         applyWhiteBackgroundRemoval: Bool,

@@ -7,7 +7,7 @@ import MLX
 public enum ImageResizeMode: Sendable, Equatable {
     /// Letterbox the source inside the square. This is the default.
     case aspectFit
-    /// Stretch the source to the square. Mesquette's previous TripoSR facade did this.
+    /// Stretch the source to the square.
     case stretch
 }
 

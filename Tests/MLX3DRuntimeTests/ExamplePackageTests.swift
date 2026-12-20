@@ -32,7 +32,7 @@ struct ExamplePackageTests {
             #expect(package.contains("from: \"0.2.0\""))
         }
         #expect(manifest.contains("\"0.33.1\"..<\"0.34.0\""))
-        #expect(readme.contains("from: \"0.3.0\""))
+        #expect(readme.contains("from: \"0.4.0\""))
         #expect(readme.contains("https://huggingface.co/signalNotNoise/shap-e-mlx"))
         #expect(readme.contains("https://huggingface.co/signalNotNoise/triposr-mlx"))
 

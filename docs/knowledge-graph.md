@@ -45,7 +45,7 @@ flowchart TD
 | Task | Location |
 | --- | --- |
 | Package pins and products | `Package.swift:1-62` |
-| Text-to-mesh options and call | `Sources/MLX3DRuntime/MLX3DRuntime.swift:16-229` |
+| Text-to-mesh options and call | `Sources/MLX3DRuntime/MLX3DRuntime.swift:15-215` |
 | Caller-owned loaded-model session | `Sources/MLX3DRuntime/MLX3DSession.swift:2-500` |
 | Generation progress event | `Sources/MLX3DRuntime/GenerationProgress.swift#MLX3DGenerationEvent` |
 | Shap-E partial array guard | `Sources/MLX3DRuntime/ShapEMeshArrays.swift#ShapEMeshArrays` |
@@ -55,16 +55,16 @@ flowchart TD
 | Image decode | `Sources/MLX3DRuntime/ImageTensor.swift#ImageTensor` |
 | CGImage cutout then TripoSR | `Sources/MLX3DRuntime/MLX3DRuntime.swift#MLX3DRuntime.imageToMesh` |
 | Cutout failure policy | `Sources/MLX3DRuntime/MLX3DRuntime.swift#CutoutFailurePolicy` |
-| Copied Mesquette cutout | `Sources/MLX3DRuntime/ImageBackgroundRemoval.swift:6-246` |
+| Foreground cutout | `Sources/MLX3DRuntime/ImageBackgroundRemoval.swift:2-242` |
 | Shap-E white prep then image generation | `Sources/MLX3DRuntime/MLX3DRuntime.swift#MLX3DRuntime.imageToMeshShapE` |
-| Image-to-mesh and image rank check | `Sources/MLX3DRuntime/MLX3DRuntime.swift:231-555` |
+| Image-to-mesh and image rank check | `Sources/MLX3DRuntime/MLX3DRuntime.swift:217-540` |
 | Density grid and batches | `Sources/MLX3DRuntime/TripoSRMeshing.swift#TripoSRMeshing` |
 | Sample coordinates and the 512 cap | `Sources/MLX3DRuntime/VolumeGrid.swift#VolumeGrid` |
 | Grid rejection and lazy-batch tests | `Tests/MLX3DRuntimeTests/MarchingCubesTests.swift#VolumeGridBatchTests` |
 | Loaded-model cache tests | `Tests/MLX3DRuntimeTests/ModelCacheTests.swift:8-272` |
 | Marching cubes | `Sources/MLX3DRuntime/MarchingCubesExtractor.swift#MarchingCubesExtractor` |
 | Mesh topology | `Sources/MLX3DRuntime/Mesh.swift:5-90` |
-| OBJ, PLY, and USDZ | `Sources/MLX3DRuntime/MeshExport.swift:20-743` |
+| OBJ, PLY, and USDZ | `Sources/MLX3DRuntime/MeshExport.swift:17-740` |
 | CLI | `Sources/MLX3DCLI/MLX3DCLI.swift#MLX3DCLI` |
 | Example link check | `Examples/Integration/Sources/MLX3DExample/MLX3DExample.swift:1-20` |
 | CI | `.github/workflows/ci.yml:16-287` |

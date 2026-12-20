@@ -9,7 +9,7 @@ signalnotnoise maintains this project. It is an integration layer over these thr
 
 ## Install
 
-MLX3DRuntime 0.3.0 requires Shap-E 0.4.0, TripoSR 0.2.0 and FLiTo 0.1.0 or later within their SwiftPM compatibility ranges.
+MLX3DRuntime 0.4.0 requires Shap-E 0.4.0, TripoSR 0.2.0 and FLiTo 0.1.0 or later within their SwiftPM compatibility ranges.
 
 ```swift
 // swift-tools-version: 6.3
@@ -23,7 +23,7 @@ let package = Package(
         .visionOS(.v1),
     ],
     dependencies: [
-        .package(url: "https://github.com/signalnotnoise/mlx-3d-runtime-swift.git", from: "0.3.0"),
+        .package(url: "https://github.com/signalnotnoise/mlx-3d-runtime-swift.git", from: "0.4.0"),
     ],
     targets: [
         .target(
@@ -92,7 +92,7 @@ The Shap-E key is the bundle directory plus the BPE file (default `bpe_simple_vo
 
 `textToMesh` still returns one `Mesh`. `textToMeshBatch` takes a `batchSize` and returns one `Mesh` per row. `useMetalMarchingCubes` on text defaults to false, and `progressInterval` defaults to 0. Pass a `progress` closure to receive Shap-E phase and step events. Partial meshes are included only when `progressInterval` is greater than zero. A nil closure does not ask Shap-E to build that callback.
 
-TripoSR `imageToMesh` takes the same kind of closure. It reports `encoding`, `volume`, `meshing`, and `colors`, and the partial-mesh field stays nil. `ImageToMeshOptions.gridSize` defaults to 128. `useMetalMarchingCubes` defaults to false. `resizeMode` defaults to `.aspectFit`; `.stretch` fills the square the way Mesquette's previous TripoSR facade did. The tensor overload does not resize.
+TripoSR `imageToMesh` takes the same kind of closure. It reports `encoding`, `volume`, `meshing`, and `colors`, and the partial-mesh field stays nil. `ImageToMeshOptions.gridSize` defaults to 128. `useMetalMarchingCubes` defaults to false. `resizeMode` defaults to `.aspectFit`; `.stretch` fills the square without preserving the aspect ratio. The tensor overload does not resize.
 
 Shap-E image generation already defaults Metal marching cubes to true and `progressInterval` to 0. Its `progress` closure is the same event type. Labels, percentages, and preview drawing stay with the caller.
 
@@ -102,7 +102,7 @@ Shap-E image generation already defaults Metal marching cubes to true and `progr
 
 Shap-E and TripoSR meshes are Z-up: the body runs from the legs to the back along Z, and the back is toward +Z. Export does not change that unless you pass `upAxis: .yUp`. That option rotates `(x, y, z)` to `(x, z, -y)` while writing OBJ, PLY, or USDZ. It is a right-handed turn, so winding stays the same. The `Mesh` value itself is not modified. There is no implicit axis conversion.
 
-OBJ colors follow the Mesquette export invariant. `writeOBJ` writes positions only and a companion `.mtl` whose `Kd` is the average albedo (`0.75 0.75 0.75` when the mesh has no colors). Per-vertex color is kept in USDZ and in PLY. The older `v x y z r g b` OBJ is still available as `MeshExport.objText` or `MeshExportOptions(objColors: .vertexRGB)`. That option does not write an MTL, because the extra `v` components are not a standard OBJ file. The CLI writes the default OBJ+MTL (and PLY) in native coordinates. It does not write USDZ: Model I/O does not register that exporter in a command-line process. An app calls `MeshExport.writeUSDZ`. `.yUp` is a library option on every format the library writes. Share sheets and scene placement stay in the app. Package tests skip USDZ for the same process limitation. `Examples/ExportHost` is the app-hosted check, and CI runs it on macOS and on the iOS Simulator.
+`writeOBJ` writes positions only and a companion `.mtl` whose `Kd` is the average albedo (`0.75 0.75 0.75` when the mesh has no colors). Per-vertex color is kept in USDZ and in PLY. The older `v x y z r g b` OBJ is still available as `MeshExport.objText` or `MeshExportOptions(objColors: .vertexRGB)`. That option does not write an MTL, because the extra `v` components are not a standard OBJ file. The CLI writes the default OBJ+MTL (and PLY) in native coordinates. It does not write USDZ: Model I/O does not register that exporter in a command-line process. An app calls `MeshExport.writeUSDZ`. `.yUp` is a library option on every format the library writes. Share sheets and scene placement stay in the app. Package tests skip USDZ for the same process limitation. `Examples/ExportHost` is the app-hosted check, and CI runs it on macOS and on the iOS Simulator.
 
 Image-to-mesh decodes the file, composites alpha over gray `0.5`, and aspect-fits it into a 512×512 RGB tensor. It then queries TripoSR density on a 128³ grid in batches of 8192, runs marching cubes at threshold 25, and queries TripoSR for a color at each vertex. Positions for each density batch are built when that batch runs. `--grid-size` must be from 2 through 512 (`VolumeGrid.maximumResolution`). A larger size fails before weights load. `ImageToMeshOptions.maximumGridSize` can set a lower cap. It cannot raise 512. The default radius is the model's renderer radius, `0.87`.
 
@@ -257,7 +257,7 @@ Shap-E and TripoSR weight files stay outside git. A full text-to-mesh or image-t
 
 MIT, Copyright (c) 2026 Ismael Alex Otero. See [LICENSE](LICENSE).
 
-Upstream Shap-E is MIT, Copyright (c) 2023 OpenAI. Upstream TripoSR is MIT, Copyright (c) 2024 Tripo AI & Stability AI. The OBJ+MTL and USDZ writer is adapted from Mesquette, MIT, Copyright (c) 2026 signalnotnoise. Attribution is in [NOTICE](NOTICE).
+Upstream Shap-E is MIT, Copyright (c) 2023 OpenAI. Upstream TripoSR is MIT, Copyright (c) 2024 Tripo AI & Stability AI. Image preprocessing and export include MIT-licensed code, Copyright (c) 2026 signalnotnoise. Attribution is in [NOTICE](NOTICE).
 
 ## Image to Gaussian splats with FLiTo
 

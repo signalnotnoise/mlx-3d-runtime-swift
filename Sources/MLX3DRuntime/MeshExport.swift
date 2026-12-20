@@ -1,10 +1,7 @@
 // Copyright (c) 2026 Ismael Alex Otero
 //
-// OBJ+MTL and USDZ export is adapted from Mesquette/MeshExporter.swift
-// in signalnotnoise/Mesquette at 971d381e32fba2e41feb979d4240b9b79ae01209.
-// That repository is MIT Licensed, Copyright (c) 2026 signalnotnoise.
-// This file keeps that notice. Share sheets, ZIP packaging, file naming,
-// and scene placement stay in the app.
+// OBJ+MTL and USDZ export adapted from MIT-licensed code.
+// Copyright (c) 2026 signalnotnoise. See NOTICE.
 //
 // Adaptation: `Mesh` is packed RGB, not a Shap-E `MeshResult` RGBA tensor.
 // Face checks use this package's existing errors. A `.vertexRGB` option
@@ -55,7 +52,7 @@ public enum MeshExportUpAxis: Sendable, Equatable {
 
 /// How OBJ carries color.
 ///
-/// `.materialAverage` matches Mesquette: positions only on `v`, and the
+/// `.materialAverage` writes only positions on `v` lines and the
 /// average albedo in the companion MTL `Kd`. `.vertexRGB` is the historical
 /// `v x y z r g b` extension and does not write an MTL. The extension is not
 /// the default because strict OBJ readers reject the extra components.
@@ -79,7 +76,7 @@ public struct MeshExportOptions: Sendable, Equatable {
 }
 
 public enum MeshExport {
-    /// Mesquette material name. OBJ `usemtl` and MTL `newmtl` both use it.
+    /// Shared material name. OBJ `usemtl` and MTL `newmtl` both use it.
     public static let materialName = "VertexColorAverage"
 
     /// Write Wavefront OBJ. The default is OBJ + companion MTL.

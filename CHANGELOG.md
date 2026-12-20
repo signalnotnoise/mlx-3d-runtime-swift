@@ -6,6 +6,26 @@ The format is based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-20
+
+### Changed
+
+- Renamed the public Shap-E image query batch size property to
+  `ShapEImageToMeshOptions.defaultQueryBatchSize`. Callers using the initializer
+  defaults need no changes.
+- Use the runtime logging subsystem when the host has no bundle identifier.
+- Describe image preparation and mesh export independently of any consuming app.
+
+## [0.3.0] - 2026-12-17
+
+### Added
+
+- Generate Gaussian splats with FLiTo and export binary PLY from the library or CLI.
+
+### Changed
+
+- Require Shap-E 0.4.0 for slab streaming during session mesh extraction.
+
 ## [0.2.0] - 2026-12-14
 
 ### Changed
@@ -57,13 +77,13 @@ The format is based on Keep a Changelog.
   `textToMesh` still returns one `Mesh`. `useMetalMarchingCubes` on text
   defaults to false. `progressInterval` on text defaults to 0.
 - TripoSR `useMetalMarchingCubes` (default false, the CPU extractor) and
-  `resizeMode` (default `.aspectFit`; `.stretch` matches the previous
-  Mesquette facade). `gridSize` stays caller-set and still defaults to 128.
+  `resizeMode` (default `.aspectFit`). Use `.stretch` to fill the square.
+  `gridSize` remains configurable and defaults to 128.
 - `Examples/ExportHost`, a small macOS and iOS app whose hosted XCTest
   target writes and reads USDZ. Model I/O does not register the USD exporter
   in the SwiftPM test process or in `MLX3DCLI`, so the package tests skip
   USDZ and the CLI does not offer it.
-- OBJ+MTL and USDZ export, adapted from Mesquette's `MeshExporter`.
+- OBJ+MTL and USDZ export.
   `writeOBJ` writes positions-only `v` lines, `mtllib`, `usemtl VertexColorAverage`,
   and a companion `.mtl` whose `Kd` is the average albedo (gray `0.75` when the
   mesh has no colors). USDZ keeps per-vertex RGB through Model I/O. PLY is unchanged.
@@ -96,14 +116,14 @@ The format is based on Keep a Changelog.
   TripoSR's color query.
 - `Examples/Integration`, a separate package that depends on this repo by
   relative path and imports `MLX3DRuntime`, `ShapERuntime`, and `TripoSRRuntime`.
-- `imageToMesh(cgImage:)` runs Mesquette's `foregroundCutout` (ratio 0.85)
+- `imageToMesh(cgImage:)` runs `foregroundCutout` (ratio 0.85)
   before TripoSR preprocessing. Pass `applyForegroundCutout: false` to skip it.
   `cutoutFailurePolicy` defaults to `.strict`. `.fallbackToOriginal` logs and
-  uses the original image, matching Mesquette. The file-URL and CLI image
+  uses the original image. The file-URL and CLI image
   paths do not cut out.
 - `imageToMeshShapE(cgImage:)` runs the white-background `removeBackground`
   prep, then Shap-E image generation. The prep is skippable and is not used
-  by TripoSR. Defaults match Mesquette image mode: guidance 3, 32 steps, grid 64.
+  by TripoSR. Defaults are guidance 3, 32 steps, and grid 64.
 - Unit tests for marching cubes, mesh export, CLI failure exits, foreground
   cutout helpers, and the example package wiring. Real-weight tests skip when
   the files are absent.
@@ -113,7 +133,7 @@ The format is based on Keep a Changelog.
 ### Changed
 
 - `MeshExport.writeOBJ` and `MeshExport.write` for a `.obj` URL no longer emit
-  vertex RGB on `v` lines. They write the Mesquette OBJ+MTL pair instead.
+  vertex RGB on `v` lines. They write an OBJ+MTL pair instead.
   Pass `MeshExportOptions(objColors: .vertexRGB)` for the previous file.
 
 ### Fixed

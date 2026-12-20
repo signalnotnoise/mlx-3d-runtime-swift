@@ -1,9 +1,5 @@
-// Source: signalnotnoise/Mesquette commit 971d381e32fba2e41feb979d4240b9b79ae01209
-// Path: Mesquette/ImageBackgroundRemoval.swift
-// The body below is copied from that commit, including the warning
-// that removeBackground's white composite must not feed TripoSR.
-// Adaptation: the UIImage helper maps UIImage.Orientation with an explicit
-// switch. UIKit and CGImagePropertyOrientation do not share raw values.
+// Adapted from MIT-licensed code. Copyright (c) 2026 signalnotnoise.
+// Keep the foreground transparent for TripoSR. Only Shap-E uses a white background.
 
 import Foundation
 import os
@@ -20,7 +16,7 @@ import AppKit
 #endif
 
 public struct ImageBackgroundRemoval {
-    nonisolated private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "com.visionarydevops.Mesquette", category: "image")
+    nonisolated private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "org.signalnotnoise.MLX3DRuntime", category: "image")
 
     
     

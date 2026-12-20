@@ -21,8 +21,8 @@ struct GenerationProgressTests {
         #expect(tripo.gridSize == 128)
         #expect(tripo.useMetalMarchingCubes == false)
         #expect(tripo.resizeMode == .aspectFit)
-        let mesquetteGrid = ImageToMeshOptions(gridSize: 256)
-        #expect(mesquetteGrid.gridSize == 256)
+        let customGrid = ImageToMeshOptions(gridSize: 256)
+        #expect(customGrid.gridSize == 256)
 
         let shapEImage = ShapEImageToMeshOptions()
         #expect(shapEImage.useMetalMarchingCubes == true)

@@ -131,9 +131,10 @@ struct ImageBackgroundRemovalTests {
         }
     }
 
-    @Test func shapEImageDefaultsMatchMesquetteImageMode() {
+    @Test func shapEImageGenerationDefaults() {
         let options = ShapEImageToMeshOptions()
         #expect(options.batchSize == 1)
+        #expect(options.queryBatchSize == ShapEImageToMeshOptions.defaultQueryBatchSize)
         #expect(options.guidanceScale == 3)
         #expect(options.numInferenceSteps == 32)
         #expect(options.gridSize == 64)
