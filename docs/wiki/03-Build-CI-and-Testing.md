@@ -53,7 +53,7 @@ Model I/O does not export the `usdz` extension, in the SwiftPM `xctest` process 
 | `CLIExitTests` | `Tests/MLX3DRuntimeTests/CLIExitTests.swift#CLIExitTests` | Nonzero exits, including `--grid-size 9999`; locates `MLX3DCLI` via `dladdr` (`Tests/MLX3DRuntimeTests/CLIExitTests.swift#builtExecutable`). macOS only; `Process` is unavailable on iOS. |
 | `RuntimeContractTests` | `Tests/MLX3DRuntimeTests/RuntimeContractTests.swift#RuntimeContractTests` | Missing weights, missing bundle, short field |
 | `ModelCacheTests` | `Tests/MLX3DRuntimeTests/ModelCacheTests.swift#ModelCacheTests` | Fake loaders: reuse, single-flight load, failed load is retried, `unload` does not republish an in-flight model |
-| `SessionLoadTests` | `Tests/MLX3DRuntimeTests/ModelCacheTests.swift:234-272` | Missing bundle and weights throw on `MLX3DSession.load` and are not kept as a successful load |
+| `SessionLoadTests` | `Tests/MLX3DRuntimeTests/ModelCacheTests.swift:235-273` | Missing bundle and weights throw on `MLX3DSession.load` and are not kept as a successful load |
 | `PublishedWeightTests` | `Tests/MLX3DRuntimeTests/RuntimeContractTests.swift#PublishedWeightTests` | Skipped unless weights or a Shap-E bundle are present |
 | `SessionImageCacheTests` | `Tests/MLX3DRuntimeTests/ModelCacheTests.swift#SessionImageCacheTests` | Session image paths: missing Shap-E bundle, strict and fallback cutout policy, and a second call reuses the loaded slot |
 | `ImageBackgroundRemovalTests` | `Tests/MLX3DRuntimeTests/ImageBackgroundRemovalTests.swift#ImageBackgroundRemovalTests` | Mask bounds, square canvas ratio 0.85, TripoSR skip flag, strict versus fallback cutout policy, Shap-E white-prep skip, a macOS Vision cutout when one is produced, the eight UIImage orientations on iOS, and the session UIImage orientation mapping |
@@ -65,3 +65,7 @@ The green macOS run on commit `4d5c73ee1ad4581ede2e87fae6678b4ca51abf69` passed 
 ## FLiTo tests
 
 The package suite checks precision keys and PLY export. Set `TEST_RUNNER_FLITO_BUNDLE` to the one-step bundle directory and `TEST_RUNNER_FLITO_IMAGE` to a foreground image for the bfloat16 inference, cache reuse and progress test in `Tests/MLX3DRuntimeTests/GaussianSplatsTests.swift#GaussianSplatsTests`.
+
+## Provider tests
+
+`Tests/MLX3DRuntimeTests/ProviderTests.swift#ProviderTests` imports the public library to exercise discovery, registration, validation, lifecycle, progress and custom splat output. Cache tests cover typed and provider reuse with fake Shap-E and TripoSR loaders and late completion after unload. The optional real FLiTo test preloads through the typed key and compares the typed aspect-fit URL call with provider generation. The integration example prints available operations without loading weights.

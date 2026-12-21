@@ -35,14 +35,20 @@ struct GaussianSplatsTests {
         let session = MLX3DSession()
         let key = MLX3DModelKey.flito(modelBundleURL: bundle, precision: .bfloat16)
         try await session.load(key)
-        let log = EventLog()
-        let result = try await session.imageToGaussians(
+        let typedCount = try await session.imageToGaussians(
             imageURL: image, modelBundleURL: bundle,
             options: .init(generation: .init(precision: .bfloat16, fitMode: .aspectFit))
-        ) { log.append($0) }
+        ).count
+        let log = EventLog()
+        let provider = MLX3DProviderKey(id: "flito", bundleURL: bundle, precision: .bfloat16)
+        let output = try await session.generate(.imageToGaussianSplats(.file(image)), using: provider) {
+            log.append($0)
+        }
+        guard case .gaussianSplats(let result) = output else { Issue.record("Expected splats"); return }
         #expect(await session.loadsStarted(for: .flito) == 1)
         await session.unload(key)
         #expect(result.count > 0)
+        #expect(typedCount == result.count)
         #expect(result.occupiedVoxelCount > 0)
         #expect(result.arrays.xyz.count == 3 * result.count)
         #expect(log.events.map(\.phase) == ["conditioning", "sampling", "voxel_decoding", "gaussian_decoding"])

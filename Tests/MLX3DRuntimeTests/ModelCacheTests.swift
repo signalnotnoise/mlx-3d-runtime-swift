@@ -1,4 +1,5 @@
 import CoreGraphics
+import ImageIO
 import Foundation
 import MLX
 import Testing
@@ -523,5 +524,101 @@ private final class ScriptedLoader: @unchecked Sendable {
             return blocked.removeFirst()
         }
         continuation?.resume()
+    }
+}
+
+extension SessionImageCacheTests {
+    @Test func adaptersReuseTypedSessionCaches() async throws {
+        let session = testSession()
+        let url = URL(fileURLWithPath: "/tmp/providers/model")
+        let image = solidCGImage(width: 4, height: 4)
+        let shap = MLX3DProviderKey(id: "shap-e", bundleURL: url)
+        try await session.load(.shapE(modelBundleURL: url))
+        let batch = try await session.generate(.textToMesh("triangle", batchSize: 3), using: shap)
+        guard case .meshes(let rows) = batch else { Issue.record("Expected batch"); return }
+        #expect(rows == Array(repeating: sessionTriangle, count: 3))
+        let shapeImage = try await session.generate(.imageToMesh(
+            .cgImage(image), options: .shapE(.init(applyWhiteBackgroundRemoval: false))), using: shap)
+        guard case .meshes(let shapes) = shapeImage else { Issue.record("Expected Shap-E mesh"); return }
+        #expect(shapes == [sessionTriangle])
+        #expect(await session.loadsStarted(for: .shapE) == 1)
+        await session.unload(provider: shap)
+        try await session.load(.shapE(modelBundleURL: url))
+        #expect(await session.loadsStarted(for: .shapE) == 2)
+
+        let tripo = MLX3DProviderKey(id: "triposr", bundleURL: url)
+        try await session.load(provider: tripo)
+        let result = try await session.generate(.imageToMesh(
+            .cgImage(image), options: .tripoSR(.init(applyForegroundCutout: false))), using: tripo)
+        guard case .meshes(let meshes) = result else { Issue.record("Expected TripoSR mesh"); return }
+        #expect(meshes == [sessionTriangle])
+        #expect(await session.loadsStarted(for: .tripoSR) == 1)
+    }
+}
+
+extension ModelCacheTests {
+    @Test func providerUnloadBlocksLatePublicationAndAllowsRetry() async throws {
+        let session = MLX3DSession()
+        let loader = ScriptedLoader(block: true)
+        let key = MLX3DProviderKey(id: SampleProvider.descriptor.id, bundleURL: URL(fileURLWithPath: "/tmp/model"))
+        try await session.register(SampleProvider.self) { _ in
+            SampleProvider(number: try await loader.load())
+        }
+        let pending = Task { try await session.load(provider: key) }
+        await loader.waitUntilCalls(atLeast: 1)
+        await session.unload(provider: key)
+        loader.releaseOne()
+        await #expect(throws: MLX3DProviderError.unloaded(key)) { try await pending.value }
+
+        loader.disableBlocking()
+        loader.failNext()
+        await #expect(throws: MLX3DRuntimeError.weightsNotFound("simulated")) {
+            try await session.load(provider: key)
+        }
+        try await session.load(provider: key)
+        #expect(loader.callCount == 3)
+    }
+}
+
+extension SessionImageCacheTests {
+    @Test func builtinProviderUnloadInterruptsLoadAndGeneration() async throws {
+        for generate in [false, true] {
+            let loader = ScriptedLoader(block: true)
+            let session = MLX3DSession(shapELoader: { _ in
+                _ = try await loader.load()
+                return FakeSessionShapE()
+            }, tripoLoader: { _ in FakeSessionTripo() })
+            let key = MLX3DProviderKey(id: "shap-e", bundleURL: URL(fileURLWithPath: "/tmp/model"))
+            let pending = Task {
+                if generate { _ = try await session.generate(.textToMesh("x"), using: key) }
+                else { try await session.load(provider: key) }
+            }
+            await loader.waitUntilCalls(atLeast: 1)
+            await session.unload(provider: key)
+            loader.releaseOne()
+            await #expect(throws: MLX3DProviderError.unloaded(key)) { try await pending.value }
+        }
+    }
+
+    @Test func tripoFileDecodeEvictionAndShapEBatchContract() async throws {
+        let session = testSession()
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".png")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let image = solidCGImage(width: 5, height: 3)
+        let writer = try #require(CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil))
+        CGImageDestinationAddImage(writer, image, nil)
+        try #require(CGImageDestinationFinalize(writer))
+        #expect(try MLX3DImageInput.file(url).decoded().width == 5)
+        #expect(try MLX3DImageInput.cgImage(image).decoded().height == 3)
+        let key = MLX3DProviderKey(id: "triposr", bundleURL: url)
+        _ = try await session.generate(.imageToMesh(.file(url)), using: key)
+        await session.evict(provider: key)
+        try await session.load(provider: key)
+        #expect(await session.loadsStarted(for: .tripoSR) == 2)
+        let shape = MLX3DProviderKey(id: "shap-e", bundleURL: url)
+        await #expect(throws: MLX3DProviderError.invalidOutput(shape.id)) {
+            try await session.generate(.imageToMesh(.cgImage(image), options: .shapE(
+                .init(batchSize: 2, applyWhiteBackgroundRemoval: false))), using: shape)
+        }
     }
 }

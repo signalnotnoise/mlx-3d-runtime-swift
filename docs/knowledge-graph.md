@@ -46,11 +46,11 @@ flowchart TD
 | --- | --- |
 | Package pins and products | `Package.swift:1-62` |
 | Text-to-mesh options and call | `Sources/MLX3DRuntime/MLX3DRuntime.swift:15-215` |
-| Caller-owned loaded-model session | `Sources/MLX3DRuntime/MLX3DSession.swift:2-500` |
+| Caller-owned loaded-model session | `Sources/MLX3DRuntime/MLX3DSession.swift:2-503` |
 | Generation progress event | `Sources/MLX3DRuntime/GenerationProgress.swift#MLX3DGenerationEvent` |
 | Shap-E partial array guard | `Sources/MLX3DRuntime/ShapEMeshArrays.swift#ShapEMeshArrays` |
 | Model key | `Sources/MLX3DRuntime/MLX3DModelKey.swift:1-92` |
-| In-memory load cache | `Sources/MLX3DRuntime/MLX3DModelCache.swift:1-168` |
+| In-memory load cache | `Sources/MLX3DRuntime/MLX3DModelCache.swift:1-184` |
 | Shap-E image options and call | `Sources/MLX3DRuntime/MLX3DRuntime.swift#ShapEImageToMeshOptions` |
 | Image decode | `Sources/MLX3DRuntime/ImageTensor.swift#ImageTensor` |
 | CGImage cutout then TripoSR | `Sources/MLX3DRuntime/MLX3DRuntime.swift#MLX3DRuntime.imageToMesh` |
@@ -61,12 +61,12 @@ flowchart TD
 | Density grid and batches | `Sources/MLX3DRuntime/TripoSRMeshing.swift#TripoSRMeshing` |
 | Sample coordinates and the 512 cap | `Sources/MLX3DRuntime/VolumeGrid.swift#VolumeGrid` |
 | Grid rejection and lazy-batch tests | `Tests/MLX3DRuntimeTests/MarchingCubesTests.swift#VolumeGridBatchTests` |
-| Loaded-model cache tests | `Tests/MLX3DRuntimeTests/ModelCacheTests.swift:8-272` |
+| Loaded-model cache tests | `Tests/MLX3DRuntimeTests/ModelCacheTests.swift:9-273` |
 | Marching cubes | `Sources/MLX3DRuntime/MarchingCubesExtractor.swift#MarchingCubesExtractor` |
 | Mesh topology | `Sources/MLX3DRuntime/Mesh.swift:5-90` |
 | OBJ, PLY, and USDZ | `Sources/MLX3DRuntime/MeshExport.swift:17-740` |
 | CLI | `Sources/MLX3DCLI/MLX3DCLI.swift#MLX3DCLI` |
-| Example link check | `Examples/Integration/Sources/MLX3DExample/MLX3DExample.swift:1-20` |
+| Example link check | `Examples/Integration/Sources/MLX3DExample/MLX3DExample.swift:1-25` |
 | CI | `.github/workflows/ci.yml:16-287` |
 | App-hosted USDZ tests | `Examples/ExportHost/ExportHostTests/USDZHostTests.swift#USDZHostTests` |
 | Public sibling version pins | `Package.swift:25-33` |
@@ -74,5 +74,13 @@ flowchart TD
 
 ## FLiTo Gaussian splats
 
-- `Sources/MLX3DRuntime/GaussianSplats.swift:1-125` implements session and static image generation, progress forwarding, snapshots and binary PLY export.
-- `Tests/MLX3DRuntimeTests/GaussianSplatsTests.swift:1-58` covers precision keys, PLY bytes and one-step inference.
+- `Sources/MLX3DRuntime/GaussianSplats.swift:1-138` implements session and static image generation, progress forwarding, snapshots and binary PLY export.
+- `Tests/MLX3DRuntimeTests/GaussianSplatsTests.swift:1-64` covers precision keys, PLY bytes and one-step inference.
+
+## Providers
+
+- Provider contract, descriptors, keys, requests and outputs (`Sources/MLX3DRuntime/MLX3DProvider.swift:1-166`)
+- Shap-E, TripoSR and FLiTo adapters for typed session methods (`Sources/MLX3DRuntime/BuiltinProviders.swift:1-89`)
+- Session-local discovery, registration and generation (`Sources/MLX3DRuntime/ProviderRegistry.swift:1-144`)
+- Provider-independent Gaussian buffer access and construction (`Sources/MLX3DRuntime/GaussianSplatBuffers.swift:1-66`)
+- Public provider registration and lifecycle tests (`Tests/MLX3DRuntimeTests/ProviderTests.swift:1-232`)

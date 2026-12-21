@@ -7,7 +7,12 @@ import TripoSRRuntime
 /// It does not load weights.
 @main
 struct MLX3DExample {
-    static func main() {
+    static func main() async {
+        let session = MLX3DSession()
+        for provider in await session.availableProviders {
+            let operations = provider.capabilities.map(\.rawValue).sorted().joined(separator: ", ")
+            print("\(provider.displayName) (\(provider.id)) supports \(operations)")
+        }
         print("FLiToRuntime \(String(reflecting: FLiToModel.self))")
         let mesh = Mesh(
             positions: [0, 0, 0, 1, 0, 0, 0, 1, 0],

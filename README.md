@@ -9,7 +9,7 @@ signalnotnoise maintains this project. It is an integration layer over these thr
 
 ## Install
 
-MLX3DRuntime 0.4.0 requires Shap-E 0.4.0, TripoSR 0.2.0 and FLiTo 0.1.0 or later within their SwiftPM compatibility ranges.
+MLX3DRuntime 0.5.0 requires Shap-E 0.4.0, TripoSR 0.2.0 and FLiTo 0.1.0 or later within their SwiftPM compatibility ranges.
 
 ```swift
 // swift-tools-version: 6.3
@@ -23,7 +23,7 @@ let package = Package(
         .visionOS(.v1),
     ],
     dependencies: [
-        .package(url: "https://github.com/signalnotnoise/mlx-3d-runtime-swift.git", from: "0.4.0"),
+        .package(url: "https://github.com/signalnotnoise/mlx-3d-runtime-swift.git", from: "0.5.0"),
     ],
     targets: [
         .target(
@@ -43,7 +43,7 @@ Dependencies are the public GitHub URLs, not local paths. CI deletes the SwiftPM
 | Product | Kind |
 | --- | --- |
 | `MLX3DRuntime` | Library. Import this. |
-| `MLX3DCLI` | Executable. `text` and `image` subcommands. |
+| `MLX3DCLI` | Executable. `text`, `image` and `flito` subcommands. |
 
 ## Quick start
 
@@ -278,3 +278,43 @@ try splats.writePLY(to: outputURL)
 ```
 
 Use the same session and precision to reuse weights. Both the URL and CGImage overloads preserve input transparency by default. Set `applyForegroundCutout` to request a Vision cutout.
+
+## Provider API in 0.5.0
+
+Discover providers before loading weights. The built-in identifiers are `shap-e` (text or image to mesh), `triposr` (image to mesh) and `flito` (image to Gaussian splats). Only Shap-E advertises batching and partial meshes. The application chooses a provider and supplies its local weights URL.
+
+```swift
+import Foundation
+import MLX3DRuntime
+
+func generate(prompt: String, bundle: URL, session: MLX3DSession) async throws -> [Mesh] {
+    let providers = await session.availableProviders
+    guard let provider = providers.first(where: { $0.capabilities.contains(.textToMesh) }) else {
+        return []
+    }
+    let key = MLX3DProviderKey(id: provider.id, bundleURL: bundle)
+    let output = try await session.generate(
+        .textToMesh(prompt, batchSize: provider.supportsBatching ? 2 : 1), using: key
+    ) { event in
+        print(event.phase, event.step, event.totalSteps)
+    }
+    guard case .meshes(let meshes) = output else { return [] }
+    return meshes
+}
+```
+
+For images, use `.imageToMesh(.file(url))` or `.imageToMesh(.cgImage(image))`. The default selects the provider's settings. Supply `options: .shapE(...)` or `options: .tripoSR(...)` for explicit settings. TripoSR skips foreground cutout on the file path. For FLiTo use `.imageToGaussianSplats(.file(url))`. Set precision on the key. Cutout-only options inherit that precision. Passing or editing the generation settings makes their precision explicit and it must match the key. A `.gaussianSplats` result exposes `buffers` for provider-independent CPU access and retains the existing `arrays` and PLY APIs.
+
+Generation loads on demand. Use `try await session.load(provider: key)` to preload, `await session.evict(provider: key)` to drop a ready model, or `await session.unload(provider: key)` to invalidate an in-flight load too. The existing typed methods share these built-in caches. Size estimates and license links may be nil. Sessions leave download and memory policy to the caller.
+
+### Register a custom provider
+
+A linked package can implement `MLX3DLoadableProvider` with a static descriptor, `static func load(from: MLX3DProviderKey) async throws -> Self` and `func generate(_:progress:)`. Register its type with `try await session.register(MyProvider.self)`. For additional configuration, implement `MLX3DProvider` and pass a factory to `session.register(_:descriptor:loader:)`. Use a stable, unique ID. Registrations belong to one session and survive unload. Providers should isolate mutable inference state because requests can overlap.
+
+See [the sample provider](Tests/MLX3DRuntimeTests/ProviderTests.swift) for a working implementation using only the public runtime API.
+
+The optional `descriptor:` argument lets one provider type register multiple configurations with distinct IDs. Use `auxiliaryURLs` for ordered files that affect a custom model's cache identity. File paths are standardized, so a trailing slash does not split the cache. Provider operations interrupted during load throw `MLX3DProviderError.unloaded`. Typed calls keep their existing errors.
+
+For image meshes, a top-level `batchSize` overrides the Shap-E option and otherwise defaults to the configured batch size or one. Providers must return exactly that many meshes. Use `.custom(settings)` for custom image mesh options, `.customImageToGaussianSplats(_:options:)` for custom image splat settings, and `.textToGaussianSplats(_:options:)` for text splat settings. Custom settings must be Sendable. Providers should check their concrete type before use.
+
+File decoding reads the first frame without applying EXIF orientation. Supply an upright CGImage if orientation matters. Built-in metadata leaves sizes and license links unset because bundles and weight terms can vary. Verify the selected checkpoint's terms separately.

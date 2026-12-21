@@ -4,7 +4,7 @@ Numbers below are either code defaults or sibling README measurements. This wrap
 
 ## What this repo sets
 
-The text and image session methods request `.slabStreaming(depth: 8)` for Shap-E previews and final meshes. Multiple variations share spatial queries across eight X cells at a time. Single variations retain full-volume extraction. The CPU or Metal selection still applies. TripoSR and the standalone static image helper are unchanged (`Sources/MLX3DRuntime/MLX3DSession.swift:462`, `Sources/MLX3DRuntime/MLX3DSession.swift:485`).
+The text and image session methods request `.slabStreaming(depth: 8)` for Shap-E previews and final meshes. Multiple variations share spatial queries across eight X cells at a time. Single variations retain full-volume extraction. The CPU or Metal selection still applies. TripoSR and the standalone static image helper are unchanged (`Sources/MLX3DRuntime/MLX3DSession.swift:465`, `Sources/MLX3DRuntime/MLX3DSession.swift:488`).
 
 `ImageToMeshOptions` defaults are grid 128, threshold 25, and `queryBatchSize` 8192 (`Sources/MLX3DRuntime/MLX3DRuntime.swift:146-148`). `TextToMeshOptions` defaults include `queryBatchSize` 65536, `gridSize` 128, and `progressInterval` 0 (`Sources/MLX3DRuntime/MLX3DRuntime.swift:33-38`). `textToMesh` samples one mesh. `textToMeshBatch` takes the row count. Shap-E partial meshes are extracted only when a progress handler is set and `progressInterval` is greater than zero (`Sources/MLX3DRuntime/MLX3DRuntime.swift#TextToMeshOptions.progressInterval`, `Sources/MLX3DRuntime/MLX3DRuntime.swift:463-467`). `ShapEImageToMeshOptions` uses guidance 3, 32 steps, and grid 64 (`Sources/MLX3DRuntime/MLX3DRuntime.swift:85-87`), with query batch 4096 on macOS and 1024 elsewhere (`Sources/MLX3DRuntime/MLX3DRuntime.swift#ShapEImageToMeshOptions.defaultQueryBatchSize`). Both options carry `maximumGridSize`, which cannot exceed 512 (`Sources/MLX3DRuntime/VolumeGrid.swift:9-23`).
 
@@ -12,7 +12,7 @@ Density queries build only the current batch of positions (`Sources/MLX3DRuntime
 
 A search of `Sources/` finds no `Memory.cacheLimit` and no `Device.setDefault` on the library or CLI path. Tests set `Device(.cpu)` (`Tests/MLX3DRuntimeTests/MarchingCubesTests.swift#MarchingCubesTests.init`, `Tests/MLX3DRuntimeTests/ImageTensorTests.swift#ImageTensorTests.init`, `Tests/MLX3DRuntimeTests/RuntimeContractTests.swift:48`).
 
-`MLX3DSession` keeps loaded Shap-E and TripoSR objects in process memory until the caller `unload`s or `evict`s them (`Sources/MLX3DRuntime/MLX3DSession.swift:62-111`). There is no global cache. `MLX3DRuntime.textToMesh` allocates a session for that call and drops it (`Sources/MLX3DRuntime/MLX3DRuntime.swift:189-214`). The static image methods construct a new `TripoSRModel` per call (`Sources/MLX3DRuntime/MLX3DRuntime.swift#MLX3DRuntime.makeTripoSRModel`). The session does not write a weight cache to disk.
+`MLX3DSession` keeps loaded Shap-E and TripoSR objects in process memory until the caller `unload`s or `evict`s them (`Sources/MLX3DRuntime/MLX3DSession.swift:63-114`). There is no global cache. `MLX3DRuntime.textToMesh` allocates a session for that call and drops it (`Sources/MLX3DRuntime/MLX3DRuntime.swift:189-214`). The static image methods construct a new `TripoSRModel` per call (`Sources/MLX3DRuntime/MLX3DRuntime.swift#MLX3DRuntime.makeTripoSRModel`). The session does not write a weight cache to disk.
 
 This package has not been timed on device. There is no measured wall clock, resident set, or `Memory.peakMemory` for `textToMesh` or `imageToMesh` in this repo.
 
@@ -31,3 +31,9 @@ The ellipsoid unit test in this repo uses a 32³ synthetic field and checks clos
 ## FLiTo sessions
 
 Each bundle and precision pair holds a separate model. Unload the corresponding key to release it. Fit mode varies per request. The model actor snapshots the MLX output into CPU float arrays before returning. Keeping a result retains these arrays even after unload. Encoding PLY into Data allocates another buffer.
+
+## Provider memory ownership
+
+Built-in adapters hold the session only during dispatch. Each custom registration owns a cache using the same load coalescing and invalidation rules. Unloading removes cached weights and retains the factory. Avoid capturing the session strongly in a factory. The `GaussianSplatBuffers` view shares Swift array storage with the snapshot through copy-on-write. Descriptor estimates are informational. No automatic eviction budget is applied.
+
+Custom cache identity includes standardized bundle and vocabulary paths, ordered auxiliary file paths, precision and provider ID. An alternate spelling with a trailing slash addresses the same entry. Use distinct descriptor IDs for separately configured loaders. Provider callers see `MLX3DProviderError.unloaded` for interrupted loads, including those shared with typed calls.

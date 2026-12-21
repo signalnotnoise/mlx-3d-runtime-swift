@@ -6,6 +6,15 @@ The format is based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-21
+
+### Added
+
+- Discover Shap-E, TripoSR and FLiTo capabilities through `MLX3DSession.availableProviders`.
+- Generate mesh batches or Gaussian splats through `generate(_:using:progress:)`. Built-in providers share loaded weights with the existing typed methods.
+- Register custom providers with session-local caching, shared in-flight loads, eviction and unload.
+- Read or construct Gaussian splats through runtime-owned CPU buffers. Existing typed generation and export APIs remain available.
+
 ## [0.4.0] - 2026-12-20
 
 ### Changed

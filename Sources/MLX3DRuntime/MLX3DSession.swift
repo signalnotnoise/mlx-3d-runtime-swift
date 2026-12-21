@@ -8,7 +8,7 @@ import ShapERuntime
 import UIKit
 #endif
 
-/// Caller-owned cache of loaded Shap-E and TripoSR weights.
+/// Caller-owned registry and model cache for built-in and registered providers.
 ///
 /// Create one session and hold it for as long as the loaded models should
 /// stay resident. ``load(_:)``, ``textToMesh(prompt:modelBundleURL:bpeVocabularyURL:options:)``,
@@ -36,6 +36,7 @@ import UIKit
 /// actor. Image tensors stay on the caller side of that actor because
 /// `MLXArray` is not `Sendable`.
 public final class MLX3DSession: Sendable {
+    let providers = ProviderRegistry()
     private let shapECache: MLX3DModelCache<any SessionShapE>
     private let tripoCache: MLX3DModelCache<any SessionTripoSR>
 
@@ -87,6 +88,7 @@ public final class MLX3DSession: Sendable {
         await shapECache.unloadAll()
         await tripoCache.unloadAll()
         await flitoCache.unloadAll()
+        await providers.clear(unload: true)
     }
 
     /// Drops a ready model. Does not invalidate an in-flight load.
@@ -106,6 +108,7 @@ public final class MLX3DSession: Sendable {
         await shapECache.evictAll()
         await tripoCache.evictAll()
         await flitoCache.evictAll()
+        await providers.clear(unload: false)
     }
 
     /// How many times this session started a new load for `backend`.

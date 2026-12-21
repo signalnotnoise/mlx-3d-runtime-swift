@@ -11,13 +11,13 @@ import Foundation
 /// - A thrown load is removed. The next request calls the loader again.
 /// - ``unload(_:)`` bumps a per-key generation. A load that was already in
 ///   flight cannot write the model back. Every waiter of that load throws
-///   ``MLX3DRuntimeError/modelUnloaded(backend:bundlePath:)``.
+///   the unload error for that key.
 ///
 /// ``evict(_:)`` drops a model that is already ready. It does not bump the
 /// generation, so a load that is still in flight can still be cached when it
 /// finishes. ``unload(_:)`` is the call that cancels that publication.
-actor MLX3DModelCache<Model: Sendable> {
-    typealias Loader = @Sendable (MLX3DModelKey) async throws -> Model
+actor ModelLoadCache<Key: ModelCacheKey, Model: Sendable> {
+    typealias Loader = @Sendable (Key) async throws -> Model
 
     private enum SlotState {
         case loading(Task<Model, Error>)
@@ -30,11 +30,11 @@ actor MLX3DModelCache<Model: Sendable> {
     }
 
     private let loader: Loader
-    private var slots: [MLX3DModelKey: Slot] = [:]
+    private var slots: [Key: Slot] = [:]
     /// Last generation published by ``unload(_:)``. A load records the value
     /// it observed at start. A later unload increments it, and the load
     /// refuses to store its model.
-    private var generations: [MLX3DModelKey: UInt64] = [:]
+    private var generations: [Key: UInt64] = [:]
     private var coalescedJoins = 0
     /// New loader tasks started. A cache hit or a joined in-flight load does not increment this.
     private(set) var loadsStarted = 0
@@ -43,7 +43,7 @@ actor MLX3DModelCache<Model: Sendable> {
         self.loader = loader
     }
 
-    func model(for key: MLX3DModelKey) async throws -> Model {
+    func model(for key: Key) async throws -> Model {
         if let slot = slots[key] {
             switch slot.state {
             case .ready(let model):
@@ -66,7 +66,7 @@ actor MLX3DModelCache<Model: Sendable> {
 
     /// Drops a ready model. An in-flight load is left in place and may still
     /// enter the cache when it succeeds.
-    func evict(_ key: MLX3DModelKey) {
+    func evict(_ key: Key) {
         guard let slot = slots[key] else { return }
         if case .ready = slot.state {
             slots[key] = nil
@@ -84,10 +84,10 @@ actor MLX3DModelCache<Model: Sendable> {
     ///
     /// The loader task is cancelled. Cancellation is cooperative: if the
     /// loader returns a model anyway, that model is not stored, and every
-    /// waiter receives ``MLX3DRuntimeError/modelUnloaded(backend:bundlePath:)``
+    /// waiter receives the unload error for its cache key
     /// rather than the loaded value. A load that starts after this call uses
     /// the new generation and may cache normally.
-    func unload(_ key: MLX3DModelKey) {
+    func unload(_ key: Key) {
         generations[key] = (generations[key] ?? 0) &+ 1
         guard let slot = slots.removeValue(forKey: key) else { return }
         if case .loading(let task) = slot.state {
@@ -102,7 +102,7 @@ actor MLX3DModelCache<Model: Sendable> {
         }
     }
 
-    func isReady(_ key: MLX3DModelKey) -> Bool {
+    func isReady(_ key: Key) -> Bool {
         if case .ready = slots[key]?.state {
             return true
         }
@@ -114,7 +114,7 @@ actor MLX3DModelCache<Model: Sendable> {
     }
 
     private func join(
-        key: MLX3DModelKey,
+        key: Key,
         generation: UInt64,
         task: Task<Model, Error>
     ) async throws -> Model {
@@ -133,7 +133,7 @@ actor MLX3DModelCache<Model: Sendable> {
     }
 
     private func finishOwning(
-        key: MLX3DModelKey,
+        key: Key,
         generation: UInt64,
         task: Task<Model, Error>
     ) async throws -> Model {
@@ -158,11 +158,27 @@ actor MLX3DModelCache<Model: Sendable> {
         }
     }
 
-    private func generationIsCurrent(_ key: MLX3DModelKey, _ generation: UInt64) -> Bool {
+    private func generationIsCurrent(_ key: Key, _ generation: UInt64) -> Bool {
         (generations[key] ?? 0) == generation
     }
 
-    private static func unloaded(_ key: MLX3DModelKey) -> MLX3DRuntimeError {
-        .modelUnloaded(backend: key.backend, bundlePath: key.bundleURL.path)
+    private static func unloaded(_ key: Key) -> any Error {
+        key.unloadedError
     }
 }
+
+protocol ModelCacheKey: Sendable, Hashable {
+    var unloadedError: any Error { get }
+}
+
+extension MLX3DModelKey: ModelCacheKey {
+    var unloadedError: any Error {
+        MLX3DRuntimeError.modelUnloaded(backend: backend, bundlePath: bundleURL.path)
+    }
+}
+
+extension MLX3DProviderKey: ModelCacheKey {
+    var unloadedError: any Error { MLX3DProviderError.unloaded(self) }
+}
+
+typealias MLX3DModelCache<Model: Sendable> = ModelLoadCache<MLX3DModelKey, Model>

@@ -2,9 +2,9 @@
   "metadata": {
     "repo": "signalnotnoise/mlx-3d-runtime-swift",
     "branch": "main",
-    "verified_commit": "5c1cd7a",
+    "verified_commit": "0ffb287",
     "verified_commit_note": "Pre-release base. Citation hashes track the working tree.",
-    "generated_at": "2026-12-17",
+    "generated_at": "2026-12-21",
     "swift_tools_version": "6.3",
     "mlx_swift_constraint": "0.33.1..<0.34.0",
     "content_hash_note": "content_hashes are SHA-256 of line-range citations in the working tree, joined by newlines with a trailing newline. Symbol citations (file.swift#Type.member) are not hashed. verified_commit is not checked against HEAD and does not need to be an ancestor."
@@ -94,19 +94,19 @@
       {
         "file_path": "Sources/MLX3DRuntime/MLX3DSession.swift",
         "line_start": 38,
-        "line_end": 123
+        "line_end": 126
       },
       {
         "file_path": "Tests/MLX3DRuntimeTests/ModelCacheTests.swift",
-        "line_start": 8,
-        "line_end": 272
+        "line_start": 9,
+        "line_end": 273
       }
     ],
     "weight_search": [
       {
         "file_path": "Sources/MLX3DRuntime/MLX3DSession.swift",
-        "line_start": 391,
-        "line_end": 402,
+        "line_start": 394,
+        "line_end": 405,
         "symbol": "MLX3DSession.loadShapE"
       },
       {
@@ -172,13 +172,13 @@
       },
       {
         "file_path": "Tests/MLX3DRuntimeTests/ModelCacheTests.swift",
-        "line_start": 8,
-        "line_end": 272
+        "line_start": 9,
+        "line_end": 273
       },
       {
         "file_path": "Tests/MLX3DRuntimeTests/ModelCacheTests.swift",
-        "line_start": 276,
-        "line_end": 369,
+        "line_start": 277,
+        "line_end": 370,
         "symbol": "SessionImageCacheTests"
       }
     ],
@@ -243,14 +243,46 @@
       {
         "file_path": "Sources/MLX3DRuntime/GaussianSplats.swift",
         "line_start": 1,
-        "line_end": 125,
+        "line_end": 138,
         "symbol": "GaussianSplats"
       },
       {
         "file_path": "Tests/MLX3DRuntimeTests/GaussianSplatsTests.swift",
         "line_start": 1,
-        "line_end": 58,
+        "line_end": 64,
         "symbol": "GaussianSplatsTests"
+      }
+    ],
+    "providers": [
+      {
+        "file_path": "Sources/MLX3DRuntime/MLX3DProvider.swift",
+        "line_start": 1,
+        "line_end": 166,
+        "symbol": "MLX3DProvider"
+      },
+      {
+        "file_path": "Sources/MLX3DRuntime/BuiltinProviders.swift",
+        "line_start": 1,
+        "line_end": 89,
+        "symbol": "ShapEProvider"
+      },
+      {
+        "file_path": "Sources/MLX3DRuntime/ProviderRegistry.swift",
+        "line_start": 1,
+        "line_end": 144,
+        "symbol": "ProviderRegistry"
+      },
+      {
+        "file_path": "Sources/MLX3DRuntime/GaussianSplatBuffers.swift",
+        "line_start": 1,
+        "line_end": 66,
+        "symbol": "GaussianSplatBuffers"
+      },
+      {
+        "file_path": "Tests/MLX3DRuntimeTests/ProviderTests.swift",
+        "line_start": 1,
+        "line_end": 232,
+        "symbol": "ProviderTests"
       }
     ]
   },
@@ -338,8 +370,8 @@
       "target": "MLX3DRuntime",
       "file_path": "Sources/MLX3DRuntime/MLX3DSession.swift",
       "line_start": 11,
-      "line_end": 408,
-      "summary": "Caller-owned cache of loaded Shap-E and TripoSR models. load, unload, and evict. No download or preload policy. Session text and image batches use Shap-E slabs of depth 8.",
+      "line_end": 411,
+      "summary": "Caller-owned registry and cache for built-in and custom providers. load, unload, and evict. No download or preload policy. Session text and image batches use Shap-E slabs of depth 8.",
       "symbol": "MLX3DSession"
     },
     {
@@ -353,22 +385,22 @@
       "symbol": "MLX3DModelKey"
     },
     {
-      "id": "type.MLX3DModelCache",
+      "id": "type.ModelLoadCache",
       "kind": "actor",
       "target": "MLX3DRuntime",
       "file_path": "Sources/MLX3DRuntime/MLX3DModelCache.swift",
       "line_start": 3,
-      "line_end": 168,
+      "line_end": 184,
       "summary": "Reuse, single-flight load, drop failures, and a generation token so unload cannot be undone by an in-flight load.",
-      "symbol": "MLX3DModelCache"
+      "symbol": "ModelLoadCache"
     },
     {
       "id": "method.sessionTextToMesh",
       "kind": "method",
       "target": "MLX3DRuntime",
       "file_path": "Sources/MLX3DRuntime/MLX3DSession.swift",
-      "line_start": 124,
-      "line_end": 148,
+      "line_start": 127,
+      "line_end": 151,
       "summary": "Cached Shap-E text to one Mesh. Checks the grid, then reuses the loaded runtime with batch size 1.",
       "tensor_signature": "ShapERuntime.generate -> Mesh positions [V,3] packed, faces [F,3] packed, optional RGB",
       "symbol": "MLX3DSession.textToMesh"
@@ -389,8 +421,8 @@
       "kind": "method",
       "target": "MLX3DRuntime",
       "file_path": "Sources/MLX3DRuntime/MLX3DSession.swift",
-      "line_start": 150,
-      "line_end": 175,
+      "line_start": 153,
+      "line_end": 178,
       "summary": "Cached Shap-E text batch. Rejects a non-positive batch size before load.",
       "tensor_signature": "ShapERuntime.generate -> [Mesh]",
       "symbol": "MLX3DSession.textToMeshBatch"
@@ -605,8 +637,8 @@
       "target": "MLX3DExample",
       "file_path": "Examples/Integration/Sources/MLX3DExample/MLX3DExample.swift",
       "line_start": 6,
-      "line_end": 20,
-      "summary": "Prints a triangle and the sibling type names. Does not load weights.",
+      "line_end": 25,
+      "summary": "Lists provider capabilities, a triangle and linked model types. Does not load weights.",
       "symbol": "MLX3DExample"
     },
     {
@@ -718,8 +750,8 @@
       "kind": "method",
       "target": "MLX3DRuntime",
       "file_path": "Sources/MLX3DRuntime/MLX3DSession.swift",
-      "line_start": 272,
-      "line_end": 291,
+      "line_start": 275,
+      "line_end": 294,
       "summary": "Cached Shap-E image entry. Same white-background prep as the static method.",
       "symbol": "MLX3DSession.imageToMeshShapE"
     },
@@ -728,8 +760,8 @@
       "kind": "method",
       "target": "MLX3DRuntime",
       "file_path": "Sources/MLX3DRuntime/MLX3DSession.swift",
-      "line_start": 177,
-      "line_end": 193,
+      "line_start": 180,
+      "line_end": 196,
       "summary": "Cached TripoSR CGImage entry. Runs foregroundCutout with CutoutFailurePolicy, then the cached model.",
       "symbol": "MLX3DSession.imageToMesh"
     },
@@ -779,7 +811,7 @@
       "target": "MLX3DRuntime",
       "file_path": "Sources/MLX3DRuntime/GaussianSplats.swift",
       "line_start": 1,
-      "line_end": 125,
+      "line_end": 138,
       "symbol": "GaussianSplats",
       "summary": "FLiTo image generation and CPU snapshot with binary PLY export."
     },
@@ -789,7 +821,7 @@
       "target": "MLX3DRuntimeTests",
       "file_path": "Tests/MLX3DRuntimeTests/GaussianSplatsTests.swift",
       "line_start": 1,
-      "line_end": 58,
+      "line_end": 64,
       "symbol": "GaussianSplatsTests",
       "summary": "Checks precision keys, PLY round trip and optional real inference with progress."
     },
@@ -801,6 +833,56 @@
       "line_start": null,
       "line_end": null,
       "summary": "FLiTo 0.1.0 image-to-Gaussian inference and binary PLY export."
+    },
+    {
+      "id": "type.MLX3DProvider",
+      "kind": "type",
+      "target": "MLX3DRuntime",
+      "file_path": "Sources/MLX3DRuntime/MLX3DProvider.swift",
+      "line_start": 1,
+      "line_end": 166,
+      "symbol": "MLX3DProvider",
+      "summary": "Provider contract, descriptors, keys, requests and outputs"
+    },
+    {
+      "id": "type.ShapEProvider",
+      "kind": "type",
+      "target": "MLX3DRuntime",
+      "file_path": "Sources/MLX3DRuntime/BuiltinProviders.swift",
+      "line_start": 1,
+      "line_end": 89,
+      "symbol": "ShapEProvider",
+      "summary": "Shap-E, TripoSR and FLiTo adapters for typed session methods"
+    },
+    {
+      "id": "type.ProviderRegistry",
+      "kind": "type",
+      "target": "MLX3DRuntime",
+      "file_path": "Sources/MLX3DRuntime/ProviderRegistry.swift",
+      "line_start": 1,
+      "line_end": 144,
+      "symbol": "ProviderRegistry",
+      "summary": "Session-local discovery, registration and generation"
+    },
+    {
+      "id": "type.GaussianSplatBuffers",
+      "kind": "type",
+      "target": "MLX3DRuntime",
+      "file_path": "Sources/MLX3DRuntime/GaussianSplatBuffers.swift",
+      "line_start": 1,
+      "line_end": 66,
+      "symbol": "GaussianSplatBuffers",
+      "summary": "Provider-independent Gaussian buffer access and construction"
+    },
+    {
+      "id": "type.ProviderTests",
+      "kind": "type",
+      "target": "MLX3DRuntimeTests",
+      "file_path": "Tests/MLX3DRuntimeTests/ProviderTests.swift",
+      "line_start": 1,
+      "line_end": 232,
+      "symbol": "ProviderTests",
+      "summary": "Public provider registration and lifecycle tests"
     }
   ],
   "edges": [
@@ -947,39 +1029,64 @@
     },
     {
       "from": "method.sessionTextToMesh",
-      "to": "type.MLX3DModelCache",
+      "to": "type.ModelLoadCache",
       "kind": "calls"
     },
     {
       "from": "type.MLX3DSession",
-      "to": "type.MLX3DModelCache",
+      "to": "type.ModelLoadCache",
       "kind": "calls"
     },
     {
-      "from": "type.MLX3DModelCache",
+      "from": "type.ModelLoadCache",
       "to": "type.ModelCacheTests",
       "kind": "tested_by",
       "file_path": "Tests/MLX3DRuntimeTests/ModelCacheTests.swift",
-      "line_start": 8,
-      "line_end": 234,
+      "line_start": 9,
+      "line_end": 235,
       "symbol": "ModelCacheTests"
     },
     {
       "from": "target.MLX3DRuntime",
       "to": "external.FLiToRuntime",
       "kind": "depends_on"
+    },
+    {
+      "from": "type.MLX3DSession",
+      "to": "type.ProviderRegistry",
+      "kind": "depends_on"
+    },
+    {
+      "from": "type.ProviderRegistry",
+      "to": "type.ModelLoadCache",
+      "kind": "depends_on"
+    },
+    {
+      "from": "type.ShapEProvider",
+      "to": "type.MLX3DProvider",
+      "kind": "depends_on"
+    },
+    {
+      "from": "type.ProviderTests",
+      "to": "type.MLX3DProvider",
+      "kind": "depends_on"
+    },
+    {
+      "from": "type.GaussianSplats",
+      "to": "type.GaussianSplatBuffers",
+      "kind": "depends_on"
     }
   ],
   "content_hashes": {
     "Package.swift:6-9": "9d2cfbd202c069383b9f50582b212067957d70086fa4dac8afc918559af28ecf",
     "Package.swift:24": "7063bdba362ef91041ba85683c4bba3cb075cd7c3f9a938fbb315aa02981ab21",
-    "Sources/MLX3DRuntime/MLX3DSession.swift:160-161": "49e353c1d068ec9e28e853067b66edc58dbf0cbe08c6780e07d315dd49c05195",
+    "Sources/MLX3DRuntime/MLX3DSession.swift:163-164": "49e353c1d068ec9e28e853067b66edc58dbf0cbe08c6780e07d315dd49c05195",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:312-318": "5a7d2efe4139d59a6f329cd7b760dff0be8146c00017849078727eaf23022a17",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:233-234": "7c46b491eb2f0b9d8f6c50a9f3d9278d949b181bb430b1183a52bad7c890170a",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:262-278": "6c9158625bd5a2180806a16832b54669ccfd8f407273528c48881601b8b552ca",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:157": "255e484c9a4163f5b5090d1c8e35b6edd39a8c170216b1120547ce7a39eb6e3d",
-    "Sources/MLX3DRuntime/MLX3DSession.swift:376-385": "97c18e63cc3c8a569d2235041d108e99fc2946a521b084393535ca44cc975488",
-    "Sources/MLX3DRuntime/MLX3DSession.swift:217-269": "909e2556738f8d65a3755de48c3e91c35729fb50a65864926500ab7ba5c089b1",
+    "Sources/MLX3DRuntime/MLX3DSession.swift:379-388": "97c18e63cc3c8a569d2235041d108e99fc2946a521b084393535ca44cc975488",
+    "Sources/MLX3DRuntime/MLX3DSession.swift:220-272": "909e2556738f8d65a3755de48c3e91c35729fb50a65864926500ab7ba5c089b1",
     "Sources/MLX3DRuntime/TripoSRMeshing.swift:33-50": "5abd895213b0ba84773995361fa9ab5e8941cf28c00bbc2719cea405a6031a57",
     "Sources/MLX3DRuntime/Mesh.swift:5-10": "4471d4b7dfb4472645cc93f5168eeabfb5da0c0daee019f90be74ed42efd584d",
     "Sources/MLX3DRuntime/MeshExport.swift:84-111": "2c7e718eaabf15012862d2a50689e88a43b1bb6e760a8d92c7a4de0773a8ab30",
@@ -1018,7 +1125,7 @@
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:95": "526979a909b63cb585f12a1c2985f8297b87518e3122b86008917a60a242a62d",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:419-421": "c69951a94ff16e367f1de1ae42d5f8092e9abe3b09e148f25d09a2c83f6abd42",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:425-434": "e9deba2709469f61c203bc45ae0ef5cef6b3c423a794eeb990fc7ad8c59268ba",
-    "Sources/MLX3DRuntime/MLX3DSession.swift:38-72": "c8b8f11bce5ccf99a8aa4b23f83d8fac537e4d2bc3dd8e87b17ce34845922a6d",
+    "Sources/MLX3DRuntime/MLX3DSession.swift:38-73": "632f8e12603772b1567b8ae08fd6202befe48ab632ba10ea47689048117ffc15",
     "Sources/MLX3DRuntime/MLX3DModelKey.swift:22-66": "23dbaa42beb65459696076d1007813669bc61a2412585d48f4fa2c12dd6a8486",
     "Sources/MLX3DCLI/MLX3DCLI.swift:122-125": "04e7e0bf42a963a12904700d994551360b2febeb79122fc1009a4add985f2c60",
     "Sources/MLX3DCLI/MLX3DCLI.swift:78-80": "e8f4a46329c7795c63e8dcb93bf53867622ef8541c9edd511480ffa941fc0fd9",
@@ -1040,13 +1147,13 @@
     "Package.swift:1-62": "eef0431ef0a5a5c3d2b769dbc02adc4074758e5f33da7afb1895e725b3ef5b05",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:15-215": "73f3f241c7c7f744f972310bf7b368c0d67d594797138dab2e9a6af33bcf04b4",
     "Sources/MLX3DRuntime/MLX3DModelKey.swift:1-92": "1f0ef8a8cee91c74c12bbb7a597a6f37bca9761fb06e8a62758f5d6b94d75e91",
-    "Sources/MLX3DRuntime/MLX3DModelCache.swift:1-168": "ae88dc055b8191fa453340110fa84bd60aa9671d030e285a91ed00de646df1c4",
+    "Sources/MLX3DRuntime/MLX3DModelCache.swift:1-184": "99c0db7405bd23732f20d51bcee396ba638fc144b749fd94f2a5750d35d7b9a1",
     "Sources/MLX3DRuntime/ImageBackgroundRemoval.swift:2-242": "073f6cb6bae18e55a51adce281d2c5707da205763dd54a0da4a728785ef8165b",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:217-540": "d8c5c4ed7b79102769cf0bb5ae63385fb9494c9eacf15b4e70391f14e1891fa6",
-    "Tests/MLX3DRuntimeTests/ModelCacheTests.swift:8-272": "f00ebdb39cc7a9f39e90894db859c4247c4509178798ad1746e2988d44f6775a",
+    "Tests/MLX3DRuntimeTests/ModelCacheTests.swift:9-273": "f00ebdb39cc7a9f39e90894db859c4247c4509178798ad1746e2988d44f6775a",
     "Sources/MLX3DRuntime/Mesh.swift:5-90": "59d180ba995e42f245a7614db268d36f39ae51fec8dbbbf3f513bbc76b2abff4",
     "Sources/MLX3DRuntime/MeshExport.swift:17-740": "5d73a6f941728103fbcb027de9d770bfa0ac4f6f6095700aa4b4818423e91860",
-    "Examples/Integration/Sources/MLX3DExample/MLX3DExample.swift:1-20": "366c79823d8239f844b4990a445dbe96b698e09cd0e826e8ea61fead61e56c09",
+    "Examples/Integration/Sources/MLX3DExample/MLX3DExample.swift:1-25": "1f2aafa8b366b02b6d5b05b312423af3a58ff970f40449167fe624fe92289941",
     ".github/workflows/ci.yml:16-287": "fa6604167dad49fd159703aed6b2f33c139df01fc277de3f1f6a66ce48f7a590",
     "Package.swift:25-33": "ff2442cdf659e73ebf8298605603ce8c6c7a2892faeccb4aaded7d9da9ee856c",
     "Tests/MLX3DRuntimeTests/MarchingCubesTests.swift:51-92": "1bff6d12c15b82adfc466e1c2e12991804219effacf7ce99c9384f5103338839",
@@ -1064,10 +1171,10 @@
     "Sources/MLX3DRuntime/MarchingCubesExtractor.swift:43-54": "54bfad05d63cf73e49726535b340c724e11bc4986e11e7217096e8b4019d1281",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:379-381": "3a624651218878ac45745f4249b7bb4cd1d835f383ece62714374dedc23aad5f",
     "Sources/MLX3DRuntime/MarchingCubesExtractor.swift:59-60": "b78130a1f3e3af8af5f5e9ab9d653e83a9f0f66d630b0aab35bb7e9d20017cb0",
-    "Sources/MLX3DRuntime/MLX3DModelCache.swift:46-96": "39c8026c394b23359df92f498ef835e366c24dfc168de572779a6d93ef591616",
+    "Sources/MLX3DRuntime/MLX3DModelCache.swift:46-96": "8e522ee717c782739b722a395fe14272a4b23d4afca065e9c8e46653733cde3d",
     "Sources/MLX3DRuntime/MLX3DRuntimeError.swift:54-56": "da1a9d6a62f79a48af78992b4a00ff8d09bc614abc59d15a36671c7b5cf0cfd8",
     "Sources/MLX3DRuntime/MeshExport.swift:78-159": "e334e79c61c0b00d859ef7e5237d763b88fae1a4ee3e86b9a2de81aacc791c5d",
-    "Examples/Integration/Sources/MLX3DExample/MLX3DExample.swift:8-19": "b4284601bbe511b5e86b1726c038efc74c9576ae90939019816ab874f4e5dca7",
+    "Examples/Integration/Sources/MLX3DExample/MLX3DExample.swift:8-24": "9224b782127d118a51d5de76983c545b15ff77a7a8ec3b17f2c23d59e60c39f0",
     "Package.swift:21-33": "36f261aa90a7799e192de42aaf64c1375dd613444a756f8d229d74d040feb103",
     "Package.swift:25-28": "d3f578590aba0b5a2b3bd97b848a30a60bfa5917092867657382d007ee533ff6",
     "Package.swift:29-33": "5c6a8c6216cea0e1101dcdf3d9cf5a9800df0ce3c474e96348c6ffda561f3f11",
@@ -1087,7 +1194,7 @@
     ".github/workflows/ci.yml:115-149": "b9751222de99661636a6f7fa63f72a81781ba71c8f5463bea986664aa8433b21",
     ".github/workflows/ci.yml:170": "e04ade21aa718f16f3b5815f876819c33768f3be97545f2551b3148c82c203e9",
     ".github/workflows/ci.yml:244-256": "4e3e522e90303fa68094422537ed4c04d637d6745a3df40a1cad6100d2ae29a6",
-    "Tests/MLX3DRuntimeTests/ModelCacheTests.swift:234-272": "dbbe3a9ca8f3c736fce713af870a8a241bbbddf3ebcc42db622ff478fa2df12b",
+    "Tests/MLX3DRuntimeTests/ModelCacheTests.swift:235-273": "dbbe3a9ca8f3c736fce713af870a8a241bbbddf3ebcc42db622ff478fa2df12b",
     "Tests/MLX3DRuntimeTests/RuntimeContractTests.swift:47-64": "b4e5fbc01b123b269c80aee628bd0a803acac24c291931ef94b38656b95ea855",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:146-148": "bd758a8fef885e71929b62ca6cf02e26df323159b79517acd5b6577fb4fe458d",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:33-38": "3a1a9900fcfd558b339cd976dfa79fc0a5682b7e24a64b8fbfdf4a1a83eef3f4",
@@ -1095,7 +1202,7 @@
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:85-87": "2d6be5a3ff498962a52541f7bcc4d29e3db4b60d93f9e43cbdeb6ba7228a21b3",
     "Sources/MLX3DRuntime/TripoSRMeshing.swift:64-67": "5b52f4db9083076c6052679b9dfaa225931a09d173617d39a21e61d615a99fc2",
     "Sources/MLX3DRuntime/TripoSRMeshing.swift:109-116": "563bd3fe3625529b18c662c7449872cc734df8dbf8609c98d11e091edb73e906",
-    "Sources/MLX3DRuntime/MLX3DSession.swift:62-111": "47651d55492e5b9c3c449d60784931c1617196f85592e15eb8562a6c8a5297dc",
+    "Sources/MLX3DRuntime/MLX3DSession.swift:63-114": "ff70bcdc00f8d3b7b54384da63051ce086c912bd638bb78d0bcf29235e0ffcb3",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:182-215": "59811fe2ec8077a14d931f31359ea5ab7b6006059a09c0a9043c78729a7c5c76",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:227-383": "e261e0b063f1b27a771e9fa345183dc01740cb36ef9e9179565e4074ae62046e",
     "Sources/MLX3DRuntime/ImageTensor.swift:20-135": "b3f063c28fea8fd167ed1fc9e59daf34ae0193e4963c53197b705906f2f7132f",
@@ -1103,8 +1210,8 @@
     "Sources/MLX3DRuntime/TripoSRMeshing.swift:55-132": "1810c993c9a2e73d578becb803ee0065d1257a90209e66062109e4ac44959632",
     "Sources/MLX3DRuntime/Mesh.swift:5-75": "6676f2dd9fff42e1ff301bf37a0007184bc87d31f2b345d13f57617e5b3ad5b8",
     "Sources/MLX3DCLI/MLX3DCLI.swift:63-144": "10d15e2ae2285189e05f0b09c5757d6a8b71368c4c02bb9d194b47d4e1eaaa41",
-    "Sources/MLX3DRuntime/MLX3DModelCache.swift:1-96": "08bdd9fa7b0ddc0309acf8aa6ff9400124ac88cea0b9b45ecc9451fdb4e1b4ec",
-    "Sources/MLX3DRuntime/MLX3DSession.swift:38-123": "87576da7856d9e41ac934f3a8f90747f91d01ae248330edf7173d89837b32aa0",
+    "Sources/MLX3DRuntime/MLX3DModelCache.swift:1-96": "721d710b7c5e6a45ecff07300983c5c3d3334afa0b0d079f3c86e75443e1971b",
+    "Sources/MLX3DRuntime/MLX3DSession.swift:38-126": "640f2c0b954e2f8f48aa3f11734478bfa29bde663d74d3bbca9e46e338c50015",
     "Sources/MLX3DCLI/MLX3DCLI.swift:75-80": "194f86b4547588db96ce9e7e208128812f78244303d4ed9d04838487073ccf1d",
     "Sources/MLX3DCLI/MLX3DCLI.swift:119-125": "833e08a1d662f7c0f891936eecf54cb1b5dae4a2e477dcb37d57062595da322e",
     "Tests/MLX3DRuntimeTests/MarchingCubesTests.swift:7-175": "458b2ddd08522924e2478f468b599a9d0be1eed280e5c92c41e62f2fc30b1799",
@@ -1118,10 +1225,15 @@
     "Package.swift:50-60": "da7adc9eb3df9d688cf2d0bc33ff17857b3e4a3f0abe2b67cce985ae990f7532",
     "Examples/Integration/Package.swift:32-40": "e5fcdec1cf05eeafeadbaef761ab527c940e1c71a4f599d60e42905306b631d9",
     "Tests/MLX3DRuntimeTests/MarchingCubesTests.swift:51-93": "cd7cb7842826dfce124abdc3c3f3791b3108383411a7d9f59cf64b80ee1bbece",
-    "Sources/MLX3DRuntime/MLX3DSession.swift:2-500": "b2f3c4dce6d5fd7d3c40b85f854fdf251722a7874839fffeb1394fe7699d8fe8",
-    "Sources/MLX3DRuntime/MLX3DSession.swift:462": "0664ab766878eca5f0ee9589d2048f01c37c69dbf7be5686aaa62d62831354fd",
-    "Sources/MLX3DRuntime/MLX3DSession.swift:485": "0664ab766878eca5f0ee9589d2048f01c37c69dbf7be5686aaa62d62831354fd",
-    "Sources/MLX3DRuntime/GaussianSplats.swift:1-125": "120bf4a12f187e3c4b617a59d5c9495a2e15d19f82cc59acc091f9ee7301cfa2",
-    "Tests/MLX3DRuntimeTests/GaussianSplatsTests.swift:1-58": "2912e1b66007ba7f124ef7c5acacefb01a4a98c0ecf5e7e006e58984d6c0dfa3"
+    "Sources/MLX3DRuntime/MLX3DSession.swift:2-503": "995db897b7d56c7131f051d5fffd1458d168b21c339429faa35ab92581f6c449",
+    "Sources/MLX3DRuntime/MLX3DSession.swift:465": "0664ab766878eca5f0ee9589d2048f01c37c69dbf7be5686aaa62d62831354fd",
+    "Sources/MLX3DRuntime/MLX3DSession.swift:488": "0664ab766878eca5f0ee9589d2048f01c37c69dbf7be5686aaa62d62831354fd",
+    "Sources/MLX3DRuntime/GaussianSplats.swift:1-138": "3becb1183e123fee727a5c1858df383784f5595b216b9e56ca41bbd5a79128ca",
+    "Tests/MLX3DRuntimeTests/GaussianSplatsTests.swift:1-64": "42629114452ad7cd0cc68f5e61e435d23d8d5d1aca58857c0c5a40af49cdeb9c",
+    "Sources/MLX3DRuntime/MLX3DProvider.swift:1-166": "72ccddaf06d6047d7d5534ac3280404658d343f64ea367e1a464972b91f9a037",
+    "Sources/MLX3DRuntime/BuiltinProviders.swift:1-89": "189a16e595be8472fb6c5a8ce9a9b8fb8c401b418d6d5875ec90946b9d8d637a",
+    "Sources/MLX3DRuntime/ProviderRegistry.swift:1-144": "68509c954c6564e35fe4815d4c9d7fef883540bc93536a2fc1b885f1c63ec1bf",
+    "Sources/MLX3DRuntime/GaussianSplatBuffers.swift:1-66": "ad75ad6160dfd8deab999bfeb916114a66edfb4b67d12fcd328c2d22f5bd8d60",
+    "Tests/MLX3DRuntimeTests/ProviderTests.swift:1-232": "112250479457611112dc5024d5ea9b4b5caa4380e9697066e091d83afe5ac73b"
   }
 }

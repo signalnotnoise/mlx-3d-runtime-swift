@@ -1,4 +1,4 @@
-/// One phase or step from Shap-E or TripoSR.
+/// One phase or step reported by a generation provider.
 ///
 /// `phase` is the underlying runtime's name (`embedding`, `sampling`, `volume`,
 /// and the rest). `step` and `totalSteps` are that runtime's counters.

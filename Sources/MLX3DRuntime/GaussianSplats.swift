@@ -6,13 +6,26 @@ import FLiToRuntime
 public typealias GaussianPrecision = FLiToPrecision
 
 public struct ImageToGaussiansOptions: Sendable {
-    public var generation: FLiToGenerationOptions
+    public var generation: FLiToGenerationOptions {
+        didSet { inheritsProviderPrecision = false }
+    }
+    private(set) var inheritsProviderPrecision = false
     public var applyForegroundCutout: Bool
     public var foregroundRatio: CGFloat
     public var cutoutFailurePolicy: CutoutFailurePolicy
 
     public init(
-        generation: FLiToGenerationOptions = .init(),
+        applyForegroundCutout: Bool = false,
+        foregroundRatio: CGFloat = 0.85,
+        cutoutFailurePolicy: CutoutFailurePolicy = .strict
+    ) {
+        self.init(generation: .init(), applyForegroundCutout: applyForegroundCutout,
+                  foregroundRatio: foregroundRatio, cutoutFailurePolicy: cutoutFailurePolicy)
+        inheritsProviderPrecision = true
+    }
+
+    public init(
+        generation: FLiToGenerationOptions,
         applyForegroundCutout: Bool = false,
         foregroundRatio: CGFloat = 0.85,
         cutoutFailurePolicy: CutoutFailurePolicy = .strict
