@@ -8,6 +8,7 @@ public struct Mesh: Equatable, Sendable {
     public var positions: [Float]
     public var faces: [Int32]
     public var vertexColors: [Float]?
+    public var pbr: MeshPBR? = nil
 
     public init(positions: [Float], faces: [Int32], vertexColors: [Float]? = nil) {
         self.positions = positions

@@ -136,6 +136,8 @@ public struct Mesh: Equatable, Sendable {
     public var positions: [Float]
     public var faces: [Int32]
     public var vertexColors: [Float]?
+    public var pbr: MeshPBR?
+    public func validatePBR() throws
     public var vertexCount: Int { get }
     public var faceCount: Int { get }
     public var boundaryEdgeCount: Int { get }
@@ -318,3 +320,39 @@ The optional `descriptor:` argument lets one provider type register multiple con
 For image meshes, a top-level `batchSize` overrides the Shap-E option and otherwise defaults to the configured batch size or one. Providers must return exactly that many meshes. Use `.custom(settings)` for custom image mesh options, `.customImageToGaussianSplats(_:options:)` for custom image splat settings, and `.textToGaussianSplats(_:options:)` for text splat settings. Custom settings must be Sendable. Providers should check their concrete type before use.
 
 File decoding reads the first frame without applying EXIF orientation. Supply an upright CGImage if orientation matters. Built-in metadata leaves sizes and license links unset because bundles and weight terms can vary. Verify the selected checkpoint's terms separately.
+
+## Physically based mesh materials (unreleased)
+
+A provider can attach metallic-roughness data directly to a `Mesh`. Existing meshes default to `pbr == nil`. Use the original RGB array as the base color and keep the whole mesh when passing it between generation, preview and export.
+
+```swift
+let mesh = Mesh(
+    positions: [0,0,0, 1,0,0, 0,1,0], faces: [0,1,2],
+    vertexColors: [1,0,0, 0,0.5,0, 0,0,1],
+    pbr: MeshPBR(
+        materials: [PBRMaterial(alphaMode: .blend)],
+        metallic: [0, 0.4, 1], roughness: [0.2, 0.5, 0.9], opacity: [1, 0.5, 0.25]
+    )
+)
+try mesh.validatePBR()
+try MeshExport.writeUSDZ(mesh, to: destination)
+```
+
+With PBR enabled, RGB vertex colors and base color and emission PNGs use sRGB. Decode RGB once before shading. Vertex emission, scalar channels, alpha, and material factors are linear. A map takes precedence over the corresponding vertex channel. A factor multiplies the chosen source or supplies a constant by itself. Leave unavailable sources nil. UVs are bottom-left with repeat wrapping. Select alpha explicitly and use `.blend` or `.mask(cutoff:)` to enable transparency. The default is `.opaque`.
+
+```swift
+let painted = PBRMaterial(
+    alphaMode: .mask(cutoff: 0.5),
+    baseColorMap: 0, metallicMap: .init(1, .b), roughnessMap: .init(1, .g),
+    opacityMap: .init(0, .a), normalMap: 2, occlusionMap: .init(1, .r),
+    emissiveMap: 3
+)
+let surface = MeshPBR(
+    materials: [painted], uvs: .vertex(uvPairs),
+    textures: [baseRGBA, packedORM, tangentNormal, emission] // encoded PNG Data
+)
+```
+
+Use `.faceVarying` UVs at seams and `faceMaterials` for a zero-based material index per triangle. Run the built `MLX3DExample --pbr-demo /tmp/materials` for both sample USDZ files. See [material conventions and limitations](docs/wiki/01-Architecture-and-Dataflow.md#mesh-materials) before integrating a renderer.
+
+USDZ carries the material graph and textures. PLY retains the existing RGB path. OBJ uses the existing average material or optional RGB extension. Neither of these text exporters bakes textures or exports PBR channels. Renderers that ignore USD primvar readers may lose varying values. For those viewers, provide UV textures or bind the vertex buffers directly in a custom shader.

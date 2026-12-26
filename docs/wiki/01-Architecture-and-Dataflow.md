@@ -1,6 +1,6 @@
 # Architecture and dataflow
 
-`textToMesh` and TripoSR image-to-mesh each return one `Mesh` (`Sources/MLX3DRuntime/Mesh.swift:5-16`). `textToMeshBatch` and Shap-E image-to-mesh return one `Mesh` per batch row. Sibling modules are called, not reimplemented.
+`textToMesh` and TripoSR image-to-mesh each return one `Mesh` (`Sources/MLX3DRuntime/Mesh.swift:5-17`). `textToMeshBatch` and Shap-E image-to-mesh return one `Mesh` per batch row. Sibling modules are called, not reimplemented.
 
 ## Text to mesh
 
@@ -38,11 +38,11 @@ The session does not download files and does not pick a directory. Holding the s
 
 ## Export and the example
 
-`MeshExport` (`Sources/MLX3DRuntime/MeshExport.swift:78-159`) writes OBJ, ASCII PLY, and USDZ. The default OBJ has positions on `v`, `mtllib`, and `usemtl VertexColorAverage` (`Sources/MLX3DRuntime/MeshExport.swift#MeshExport.wavefrontText`). The companion MTL stores the average albedo in `Kd` (`Sources/MLX3DRuntime/MeshExport.swift#MeshExport.materialText`). `objText` still emits the historical `v x y z r g b` extension and does not write an MTL (`Sources/MLX3DRuntime/MeshExport.swift#MeshExport.objText`). Faces are 1-based in OBJ and 0-based in PLY (`Sources/MLX3DRuntime/MeshExport.swift#MeshExport.appendFaces`). USDZ is a 64-byte-aligned zip of a USD crate or USDA layer (`Sources/MLX3DRuntime/MeshExport.swift#MeshExport.writeUSDZ`, `Sources/MLX3DRuntime/MeshExport.swift#USDZArchive`). Model I/O does not export the `usdz` extension. Per-vertex RGB is on the crate (`Sources/MLX3DRuntime/MeshExport.swift#MeshExport.makeMDLAsset`).
+`MeshExport` (`Sources/MLX3DRuntime/MeshExport.swift:78-160`) writes OBJ, ASCII PLY, and USDZ. The default OBJ has positions on `v`, `mtllib`, and `usemtl VertexColorAverage` (`Sources/MLX3DRuntime/MeshExport.swift#MeshExport.wavefrontText`). The companion MTL stores the average albedo in `Kd` (`Sources/MLX3DRuntime/MeshExport.swift#MeshExport.materialText`). `objText` still emits the historical `v x y z r g b` extension and does not write an MTL (`Sources/MLX3DRuntime/MeshExport.swift#MeshExport.objText`). Faces are 1-based in OBJ and 0-based in PLY (`Sources/MLX3DRuntime/MeshExport.swift#MeshExport.appendFaces`). USDZ is a 64-byte-aligned zip of a USD crate or USDA layer (`Sources/MLX3DRuntime/MeshExport.swift#MeshExport.writeUSDZ`, `Sources/MLX3DRuntime/MeshExport.swift#USDZArchive`). Model I/O does not export the `usdz` extension. Per-vertex RGB is on the crate (`Sources/MLX3DRuntime/MeshExport.swift#MeshExport.makeMDLAsset`).
 
 `MeshExportOptions.upAxis` defaults to `.native` (`Sources/MLX3DRuntime/MeshExport.swift#MeshExportOptions`). Native coordinates are Z-up: legs to back along Z, back toward +Z (`Sources/MLX3DRuntime/MeshExport.swift#MeshExportUpAxis`). `.yUp` rewrites positions only while writing a file, `(x, y, z)` to `(x, z, -y)` (`Sources/MLX3DRuntime/MeshExport.swift#MeshExport.applying`). Face indices are copied in order. `validatedFaceIndices` rejects a negative or out-of-range index (`Sources/MLX3DRuntime/MeshExport.swift#MeshExport.validatedFaceIndices`). Export does not apply pin offsets or scale.
 
-`MLX3DCLI` dispatches text, image and flito (`Sources/MLX3DCLI/MLX3DCLI.swift#MLX3DCLI.run`). `MLX3DExample` lists providers and their capabilities without loading weights (`Examples/Integration/Sources/MLX3DExample/MLX3DExample.swift:8-24`).
+`MLX3DCLI` dispatches text, image and flito (`Sources/MLX3DCLI/MLX3DCLI.swift#MLX3DCLI.run`). `MLX3DExample` lists providers and their capabilities without loading weights (`Examples/Integration/Sources/MLX3DExample/MLX3DExample.swift:9-28`).
 
 ## FLiTo image generation
 
@@ -53,3 +53,19 @@ Both session and static `imageToGaussians` accept a URL or CGImage. Vision cutou
 `Sources/MLX3DRuntime/MLX3DProvider.swift#MLX3DRequest` describes an operation as a single input and output pairing. The session looks up a built-in adapter or a registered loader. Built-ins delegate to the existing typed paths for validation, preprocessing, progress and model reuse. File inputs to TripoSR retain their separate preprocessing path. A single mesh uses a one-element array. Text batches must return the requested number of meshes. The session rejects unsupported capabilities before invoking a custom loader and checks output kinds before returning.
 
 Mesh requests validate the requested count against the descriptor before model loading. A top-level image count takes precedence over the Shap-E option. The adapter checks grid and batch limits before decoding. Built-in image options are rejected for custom providers. FLiTo rejects custom splat options with `incompatibleOptions` before decoding the image. File decoding preserves raw frame orientation. Custom splat buffers report malformed lengths through `GaussianSplats.BufferError`.
+
+## Mesh materials
+
+`Sources/MLX3DRuntime/MeshPBR.swift#MeshPBR` is an optional value on Mesh. A provider samples its own source in the correct coordinate frame. The runtime accepts packed Float buffers and encoded PNG Data. Call `validatePBR()` after construction or mutation. It checks geometry, finite values, attribute lengths, ranges, material assignments, texture references, PNG metadata and UV counts. It does not test manifold topology or verify a texture's artistic content. USDZ validates before replacing a destination.
+
+| Input | Layout and interpretation |
+| --- | --- |
+| Base color | Existing vertexColors stores sRGB triples in [0,1] on PBR meshes. RGB texture samples use sRGB. Vertex RGB converts to linear in USD. Legacy meshes retain their previous interpretation. |
+| Scalars | Metallic, roughness, opacity and occlusion use one linear Float per vertex in [0,1]. Select independent PNG channels with PBRChannel. ORM convention uses R for occlusion, G for roughness, B for metallic. |
+| Emission | Nonnegative linear vertex RGB or an sRGB map. Emissive factor is nonnegative linear RGB. |
+| Normals | Optional unit XYZ per vertex, rotated with positions on Y-up export. Tangent-space normal maps use raw RGB, +Y, decoded from [0,1] to [-1,1]. The viewer derives tangents from UVs. Normal scale multiplies decoded X and Y. Keep scale 1 for strict USD validation. Non-unit scales may trigger a normal-map validator warning. |
+| UVs and maps | One bottom-left UV set with repeat wrap. Two floats per vertex or two per face index for seams. Use RGB or RGBA PNGs, indexed by position in textures. A shared PNG can feed multiple slots. Scalar maps always read raw channels, including alpha. |
+| Material | One material applies to all triangles by default. Multiple materials require one zero-based Int32 per triangle. Map overrides vertex data for that slot. A linear factor multiplies that source, defaulting to one. A factor alone supplies a constant. Occlusion uses 1 + strength × (sample − 1). Missing inputs use renderer defaults. |
+| Alpha | Opaque ignores opacity. Blend uses straight alpha. Mask uses the supplied linear opacity threshold. Explicitly reference the alpha channel of an RGBA image for texture transparency. USD Preview Surface treats threshold zero as blending. |
+
+`Sources/MLX3DRuntime/PBRUSD.swift#PBRUSD` writes UsdPreviewSurface bindings and face subsets. Vertex values use primvar readers. Texture inputs use UsdUVTexture with explicit color space and scale/bias. Display color and opacity are available as conventional primvars for unscaled vertex inputs. Some viewers import geometry but ignore primvar connections, occlusion or transparency. Preview integrations must retain Mesh.pbr, upload optional channels, handle UV seams and material subsets, and select the proper alpha pipeline. Vertex-only providers do not implicitly produce an atlas. OBJ and PLY remain lossy RGB fallbacks.

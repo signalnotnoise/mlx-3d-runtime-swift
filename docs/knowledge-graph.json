@@ -2,9 +2,9 @@
   "metadata": {
     "repo": "signalnotnoise/mlx-3d-runtime-swift",
     "branch": "main",
-    "verified_commit": "0ffb287",
+    "verified_commit": "dc8b306",
     "verified_commit_note": "Pre-release base. Citation hashes track the working tree.",
-    "generated_at": "2026-12-21",
+    "generated_at": "2026-12-25",
     "swift_tools_version": "6.3",
     "mlx_swift_constraint": "0.33.1..<0.34.0",
     "content_hash_note": "content_hashes are SHA-256 of line-range citations in the working tree, joined by newlines with a trailing newline. Symbol citations (file.swift#Type.member) are not hashed. verified_commit is not checked against HEAD and does not need to be an ancestor."
@@ -65,12 +65,36 @@
       {
         "file_path": "Sources/MLX3DRuntime/Mesh.swift",
         "line_start": 5,
-        "line_end": 75
+        "line_end": 76
       },
       {
         "file_path": "Sources/MLX3DRuntime/MeshExport.swift",
         "line_start": 17,
-        "line_end": 740
+        "line_end": 741
+      },
+      {
+        "file_path": "Sources/MLX3DRuntime/MeshPBR.swift",
+        "line_start": 1,
+        "line_end": 196,
+        "symbol": "MeshPBR"
+      },
+      {
+        "file_path": "Sources/MLX3DRuntime/PBRArchive.swift",
+        "line_start": 1,
+        "line_end": 106,
+        "symbol": "PBRArchive"
+      },
+      {
+        "file_path": "Sources/MLX3DRuntime/PBRUSD.swift",
+        "line_start": 1,
+        "line_end": 206,
+        "symbol": "PBRUSD"
+      },
+      {
+        "file_path": "Tests/MLX3DRuntimeTests/PBRTests.swift",
+        "line_start": 1,
+        "line_end": 123,
+        "symbol": "PBRTests"
       }
     ],
     "cli_text_and_image": [
@@ -548,16 +572,16 @@
       "target": "MLX3DRuntime",
       "file_path": "Sources/MLX3DRuntime/Mesh.swift",
       "line_start": 5,
-      "line_end": 75,
-      "summary": "positions, faces, optional vertexColors, boundary and closed checks."
+      "line_end": 76,
+      "summary": "positions, faces, optional vertexColors and MeshPBR, boundary and closed checks."
     },
     {
       "id": "type.EdgeKey",
       "kind": "struct",
       "target": "MLX3DRuntime",
       "file_path": "Sources/MLX3DRuntime/Mesh.swift",
-      "line_start": 77,
-      "line_end": 90,
+      "line_start": 78,
+      "line_end": 91,
       "summary": "Undirected edge key used by topology.",
       "symbol": "EdgeKey"
     },
@@ -567,7 +591,7 @@
       "target": "MLX3DRuntime",
       "file_path": "Sources/MLX3DRuntime/MeshExport.swift",
       "line_start": 78,
-      "line_end": 611,
+      "line_end": 612,
       "summary": "OBJ+MTL, ASCII PLY, and USDZ. Default up axis is native.",
       "symbol": "MeshExport"
     },
@@ -636,9 +660,9 @@
       "kind": "struct",
       "target": "MLX3DExample",
       "file_path": "Examples/Integration/Sources/MLX3DExample/MLX3DExample.swift",
-      "line_start": 6,
-      "line_end": 25,
-      "summary": "Lists provider capabilities, a triangle and linked model types. Does not load weights.",
+      "line_start": 7,
+      "line_end": 55,
+      "summary": "Lists providers and linked model types and optionally writes PBR sample files. Does not load weights.",
       "symbol": "MLX3DExample"
     },
     {
@@ -883,6 +907,46 @@
       "line_end": 232,
       "symbol": "ProviderTests",
       "summary": "Public provider registration and lifecycle tests"
+    },
+    {
+      "id": "type.MeshPBR",
+      "kind": "type",
+      "target": "MLX3DRuntime",
+      "file_path": "Sources/MLX3DRuntime/MeshPBR.swift",
+      "line_start": 1,
+      "line_end": 196,
+      "symbol": "MeshPBR",
+      "summary": "Vertex channels, PNG slots, UVs, face assignments and validation"
+    },
+    {
+      "id": "type.PBRArchive",
+      "kind": "type",
+      "target": "MLX3DRuntime",
+      "file_path": "Sources/MLX3DRuntime/PBRArchive.swift",
+      "line_start": 1,
+      "line_end": 106,
+      "symbol": "PBRArchive",
+      "summary": "Stored ZIP32 writer with incremental CRC and aligned payloads"
+    },
+    {
+      "id": "type.PBRUSD",
+      "kind": "type",
+      "target": "MLX3DRuntime",
+      "file_path": "Sources/MLX3DRuntime/PBRUSD.swift",
+      "line_start": 1,
+      "line_end": 206,
+      "symbol": "PBRUSD",
+      "summary": "USD Preview Surface graphs, primvars and material subsets"
+    },
+    {
+      "id": "type.PBRTests",
+      "kind": "type",
+      "target": "MLX3DRuntimeTests",
+      "file_path": "Tests/MLX3DRuntimeTests/PBRTests.swift",
+      "line_start": 1,
+      "line_end": 123,
+      "symbol": "PBRTests",
+      "summary": "Channel variation, malformed data, legacy compatibility and archive tests"
     }
   ],
   "edges": [
@@ -1075,6 +1139,31 @@
       "from": "type.GaussianSplats",
       "to": "type.GaussianSplatBuffers",
       "kind": "depends_on"
+    },
+    {
+      "from": "type.Mesh",
+      "to": "type.MeshPBR",
+      "kind": "depends_on"
+    },
+    {
+      "from": "type.MeshExport",
+      "to": "type.PBRUSD",
+      "kind": "depends_on"
+    },
+    {
+      "from": "type.PBRUSD",
+      "to": "type.PBRArchive",
+      "kind": "depends_on"
+    },
+    {
+      "from": "type.PBRUSD",
+      "to": "type.MeshPBR",
+      "kind": "depends_on"
+    },
+    {
+      "from": "type.PBRTests",
+      "to": "type.MeshExport",
+      "kind": "depends_on"
     }
   ],
   "content_hashes": {
@@ -1088,7 +1177,7 @@
     "Sources/MLX3DRuntime/MLX3DSession.swift:379-388": "97c18e63cc3c8a569d2235041d108e99fc2946a521b084393535ca44cc975488",
     "Sources/MLX3DRuntime/MLX3DSession.swift:220-272": "909e2556738f8d65a3755de48c3e91c35729fb50a65864926500ab7ba5c089b1",
     "Sources/MLX3DRuntime/TripoSRMeshing.swift:33-50": "5abd895213b0ba84773995361fa9ab5e8941cf28c00bbc2719cea405a6031a57",
-    "Sources/MLX3DRuntime/Mesh.swift:5-10": "4471d4b7dfb4472645cc93f5168eeabfb5da0c0daee019f90be74ed42efd584d",
+    "Sources/MLX3DRuntime/Mesh.swift:5-11": "eeee9d67f5425aa069fca90af468c87df19df71953f6ef46f638391717378cb7",
     "Sources/MLX3DRuntime/MeshExport.swift:84-111": "2c7e718eaabf15012862d2a50689e88a43b1bb6e760a8d92c7a4de0773a8ab30",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:145-158": "8edc6f8d7a49ec92ea39c85323a442c8056c1307cf964a674baf27419467a996",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:83-95": "b09d1dd8567593c36da2d12d880c2c373e8e5e309d4ab7e7e33b7f45c4095494",
@@ -1141,7 +1230,7 @@
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:31-35": "38556f281e384ba725db7532cbd2cfdf45a9b2bc65ae67cfc9dbb38fda7b4065",
     "Sources/MLX3DRuntime/VolumeGrid.swift:9-23": "ec93f090eddcaad8d43112bb71df56a9f5058ee119fc5cd80e4a42c01a72408a",
     "Tests/MLX3DRuntimeTests/RuntimeContractTests.swift:48": "6a55f03dc18987fbde042ae22a085182f1f8b39428c8d6d6fd006dd413486183",
-    "Sources/MLX3DRuntime/MeshExport.swift:189-226": "0ecbee6ac4f376ad95b36ef36a84ebfc014d489e6153dbf24d982df25c19c04b",
+    "Sources/MLX3DRuntime/MeshExport.swift:190-227": "0ecbee6ac4f376ad95b36ef36a84ebfc014d489e6153dbf24d982df25c19c04b",
     ".github/workflows/ci.yml:151-164": "9de03f61e9717534f7e767184844d9a6509046415816309977f2766cab9c72c0",
     ".github/workflows/ci.yml:277-287": "51e96e50f569dbf833ac737ca9b4c77d357226610dbc267da01fb217c2c4833e",
     "Package.swift:1-62": "eef0431ef0a5a5c3d2b769dbc02adc4074758e5f33da7afb1895e725b3ef5b05",
@@ -1151,13 +1240,13 @@
     "Sources/MLX3DRuntime/ImageBackgroundRemoval.swift:2-242": "073f6cb6bae18e55a51adce281d2c5707da205763dd54a0da4a728785ef8165b",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:217-540": "d8c5c4ed7b79102769cf0bb5ae63385fb9494c9eacf15b4e70391f14e1891fa6",
     "Tests/MLX3DRuntimeTests/ModelCacheTests.swift:9-273": "f00ebdb39cc7a9f39e90894db859c4247c4509178798ad1746e2988d44f6775a",
-    "Sources/MLX3DRuntime/Mesh.swift:5-90": "59d180ba995e42f245a7614db268d36f39ae51fec8dbbbf3f513bbc76b2abff4",
-    "Sources/MLX3DRuntime/MeshExport.swift:17-740": "5d73a6f941728103fbcb027de9d770bfa0ac4f6f6095700aa4b4818423e91860",
-    "Examples/Integration/Sources/MLX3DExample/MLX3DExample.swift:1-25": "1f2aafa8b366b02b6d5b05b312423af3a58ff970f40449167fe624fe92289941",
+    "Sources/MLX3DRuntime/Mesh.swift:5-91": "50a04c24b871a281e9c095da491b7ea651ccf882a043f23327280638fe762e08",
+    "Sources/MLX3DRuntime/MeshExport.swift:17-741": "491aa09858f194704919e9acf8bac6bb7464b385ea42fb3d7f63fa1bc3238bd5",
+    "Examples/Integration/Sources/MLX3DExample/MLX3DExample.swift:1-55": "e866266a723310e3fcd9b039f957195b0bd3f216dfda68b4595440d94e2e60db",
     ".github/workflows/ci.yml:16-287": "fa6604167dad49fd159703aed6b2f33c139df01fc277de3f1f6a66ce48f7a590",
     "Package.swift:25-33": "ff2442cdf659e73ebf8298605603ce8c6c7a2892faeccb4aaded7d9da9ee856c",
     "Tests/MLX3DRuntimeTests/MarchingCubesTests.swift:51-92": "1bff6d12c15b82adfc466e1c2e12991804219effacf7ce99c9384f5103338839",
-    "Sources/MLX3DRuntime/Mesh.swift:5-16": "c6581bfa133b9ff0ae5ff51c10c6292837fc8a260170fb1c38387721ffc255d8",
+    "Sources/MLX3DRuntime/Mesh.swift:5-17": "0864f1236de23d82b6c55dd63754704375a34b515b0dedf0b8e7ae6180970640",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:30-38": "899b42653404566d2fd0c6a8c4227796d4c07fed9700a9aea9510fb20af9d839",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:216-218": "2639e2a2ca5c8f509cada8db15c35b7b9ef9d45aa22c2801a2c40c4f125821cc",
     "Sources/MLX3DRuntime/MLX3DRuntime.swift:155-156": "9cf303e2cd63caa1a5263785f4bf47ed48ba5d5eebb7628d66ce2ef4c6c25aa5",
@@ -1173,8 +1262,8 @@
     "Sources/MLX3DRuntime/MarchingCubesExtractor.swift:59-60": "b78130a1f3e3af8af5f5e9ab9d653e83a9f0f66d630b0aab35bb7e9d20017cb0",
     "Sources/MLX3DRuntime/MLX3DModelCache.swift:46-96": "8e522ee717c782739b722a395fe14272a4b23d4afca065e9c8e46653733cde3d",
     "Sources/MLX3DRuntime/MLX3DRuntimeError.swift:54-56": "da1a9d6a62f79a48af78992b4a00ff8d09bc614abc59d15a36671c7b5cf0cfd8",
-    "Sources/MLX3DRuntime/MeshExport.swift:78-159": "e334e79c61c0b00d859ef7e5237d763b88fae1a4ee3e86b9a2de81aacc791c5d",
-    "Examples/Integration/Sources/MLX3DExample/MLX3DExample.swift:8-24": "9224b782127d118a51d5de76983c545b15ff77a7a8ec3b17f2c23d59e60c39f0",
+    "Sources/MLX3DRuntime/MeshExport.swift:78-160": "68fe41e2e08f39d70171f3588bb7b94f708ed4b7a633bb98b6f49af483d11466",
+    "Examples/Integration/Sources/MLX3DExample/MLX3DExample.swift:9-28": "7758acb659a1bf5a0e78dc5af8719424f08258d74ebfb78c828d74890f93174c",
     "Package.swift:21-33": "36f261aa90a7799e192de42aaf64c1375dd613444a756f8d229d74d040feb103",
     "Package.swift:25-28": "d3f578590aba0b5a2b3bd97b848a30a60bfa5917092867657382d007ee533ff6",
     "Package.swift:29-33": "5c6a8c6216cea0e1101dcdf3d9cf5a9800df0ce3c474e96348c6ffda561f3f11",
@@ -1208,7 +1297,7 @@
     "Sources/MLX3DRuntime/ImageTensor.swift:20-135": "b3f063c28fea8fd167ed1fc9e59daf34ae0193e4963c53197b705906f2f7132f",
     "Sources/MLX3DRuntime/VolumeGrid.swift:15-67": "73a5ff209432c17fe6c9d6c58f202931e976c9379e1afc193eb53c1b9fa7bbe6",
     "Sources/MLX3DRuntime/TripoSRMeshing.swift:55-132": "1810c993c9a2e73d578becb803ee0065d1257a90209e66062109e4ac44959632",
-    "Sources/MLX3DRuntime/Mesh.swift:5-75": "6676f2dd9fff42e1ff301bf37a0007184bc87d31f2b345d13f57617e5b3ad5b8",
+    "Sources/MLX3DRuntime/Mesh.swift:5-76": "06d490244e428570029bee847701b808acd838fc5ed84725ba4343e0c9a31cd5",
     "Sources/MLX3DCLI/MLX3DCLI.swift:63-144": "10d15e2ae2285189e05f0b09c5757d6a8b71368c4c02bb9d194b47d4e1eaaa41",
     "Sources/MLX3DRuntime/MLX3DModelCache.swift:1-96": "721d710b7c5e6a45ecff07300983c5c3d3334afa0b0d079f3c86e75443e1971b",
     "Sources/MLX3DRuntime/MLX3DSession.swift:38-126": "640f2c0b954e2f8f48aa3f11734478bfa29bde663d74d3bbca9e46e338c50015",
@@ -1234,6 +1323,10 @@
     "Sources/MLX3DRuntime/BuiltinProviders.swift:1-89": "189a16e595be8472fb6c5a8ce9a9b8fb8c401b418d6d5875ec90946b9d8d637a",
     "Sources/MLX3DRuntime/ProviderRegistry.swift:1-144": "68509c954c6564e35fe4815d4c9d7fef883540bc93536a2fc1b885f1c63ec1bf",
     "Sources/MLX3DRuntime/GaussianSplatBuffers.swift:1-66": "ad75ad6160dfd8deab999bfeb916114a66edfb4b67d12fcd328c2d22f5bd8d60",
-    "Tests/MLX3DRuntimeTests/ProviderTests.swift:1-232": "112250479457611112dc5024d5ea9b4b5caa4380e9697066e091d83afe5ac73b"
+    "Tests/MLX3DRuntimeTests/ProviderTests.swift:1-232": "112250479457611112dc5024d5ea9b4b5caa4380e9697066e091d83afe5ac73b",
+    "Sources/MLX3DRuntime/MeshPBR.swift:1-196": "b07bf0d2692ca5a73ec22966ff20ccccb582f5b2b3a1b2f8bc9a742d41e80429",
+    "Sources/MLX3DRuntime/PBRArchive.swift:1-106": "5c948957e636b24351fef25460d0d5d5c5935178fac90ee4cf4ac26a144b3392",
+    "Sources/MLX3DRuntime/PBRUSD.swift:1-206": "3fc8a21f92478dee9359402569ca17cf77c4380c27bc4370adbe70bea5e13bb4",
+    "Tests/MLX3DRuntimeTests/PBRTests.swift:1-123": "d9a049ee06310e7f5c3315fabce75daa0c9b7d5dd3d22a0351744e709345913e"
   }
 }

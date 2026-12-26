@@ -6,6 +6,12 @@ The format is based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-26
+
+### Added
+
+- Optional vertex and texture PBR channels, material assignments, validation and streaming USDZ export. Existing geometry and RGB-only meshes keep their export paths.
+
 ## [0.5.0] - 2026-12-21
 
 ### Added

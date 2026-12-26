@@ -63,10 +63,10 @@ flowchart TD
 | Grid rejection and lazy-batch tests | `Tests/MLX3DRuntimeTests/MarchingCubesTests.swift#VolumeGridBatchTests` |
 | Loaded-model cache tests | `Tests/MLX3DRuntimeTests/ModelCacheTests.swift:9-273` |
 | Marching cubes | `Sources/MLX3DRuntime/MarchingCubesExtractor.swift#MarchingCubesExtractor` |
-| Mesh topology | `Sources/MLX3DRuntime/Mesh.swift:5-90` |
-| OBJ, PLY, and USDZ | `Sources/MLX3DRuntime/MeshExport.swift:17-740` |
+| Mesh topology | `Sources/MLX3DRuntime/Mesh.swift:5-91` |
+| OBJ, PLY, and USDZ | `Sources/MLX3DRuntime/MeshExport.swift:17-741` |
 | CLI | `Sources/MLX3DCLI/MLX3DCLI.swift#MLX3DCLI` |
-| Example link check | `Examples/Integration/Sources/MLX3DExample/MLX3DExample.swift:1-25` |
+| Example link check | `Examples/Integration/Sources/MLX3DExample/MLX3DExample.swift:1-55` |
 | CI | `.github/workflows/ci.yml:16-287` |
 | App-hosted USDZ tests | `Examples/ExportHost/ExportHostTests/USDZHostTests.swift#USDZHostTests` |
 | Public sibling version pins | `Package.swift:25-33` |
@@ -84,3 +84,10 @@ flowchart TD
 - Session-local discovery, registration and generation (`Sources/MLX3DRuntime/ProviderRegistry.swift:1-144`)
 - Provider-independent Gaussian buffer access and construction (`Sources/MLX3DRuntime/GaussianSplatBuffers.swift:1-66`)
 - Public provider registration and lifecycle tests (`Tests/MLX3DRuntimeTests/ProviderTests.swift:1-232`)
+
+## Mesh materials
+
+- Vertex channels, PNG slots, UVs, face assignments and validation (`Sources/MLX3DRuntime/MeshPBR.swift:1-196`)
+- Stored ZIP32 writer with incremental CRC and aligned payloads (`Sources/MLX3DRuntime/PBRArchive.swift:1-106`)
+- USD Preview Surface graphs, primvars and material subsets (`Sources/MLX3DRuntime/PBRUSD.swift:1-206`)
+- Channel variation, malformed data, legacy compatibility and archive tests (`Tests/MLX3DRuntimeTests/PBRTests.swift:1-123`)

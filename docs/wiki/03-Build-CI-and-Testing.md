@@ -69,3 +69,9 @@ The package suite checks precision keys and PLY export. Set `TEST_RUNNER_FLITO_B
 ## Provider tests
 
 `Tests/MLX3DRuntimeTests/ProviderTests.swift#ProviderTests` imports the public library to exercise discovery, registration, validation, lifecycle, progress and custom splat output. Cache tests cover typed and provider reuse with fake Shap-E and TripoSR loaders and late completion after unload. The optional real FLiTo test preloads through the typed key and compares the typed aspect-fit URL call with provider generation. The integration example prints available operations without loading weights.
+
+## PBR verification
+
+`Tests/MLX3DRuntimeTests/PBRTests.swift#PBRTests` exercises spatially varying values, copy semantics, malformed data, multiple archive chunks, texture channel selection, UV seams, face assignments and legacy exports. The ExportHost fixture imports PBR packages, calls Model I/O loadTextures and checks the embedded base texture size. RealityKit model loading runs when Metal and the required OS are available. Import tests do not compare rendered pixels.
+
+Run the built MLX3DExample with `--pbr-demo /tmp/materials`. Inspect vertex.usdz and texture.usdz with `usdcat`, `usdchecker`, `usdchecker --arkit` and `unzip -t`. The synthetic texture exercises channel routing without model inference.

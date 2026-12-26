@@ -127,6 +127,7 @@ public enum MeshExport {
         to url: URL,
         options: MeshExportOptions = MeshExportOptions()
     ) throws {
+        if let pbr = mesh.pbr { return try PBRUSD.write(mesh, pbr, to: url, axis: options.upAxis) }
         let checked = try validated(mesh, upAxis: options.upAxis)
         try FileManager.default.createDirectory(
             at: url.deletingLastPathComponent(),
@@ -611,7 +612,7 @@ public enum MeshExport {
 }
 
 /// Uncompressed zip with each file payload starting on a 64-byte boundary.
-private enum USDZArchive {
+enum USDZArchive {
     static func pack(_ entries: [(String, Data)]) -> Data {
         var local = Data()
         var central = Data()
@@ -646,7 +647,7 @@ private enum USDZArchive {
         return 64 - remainder
     }
 
-    private static func appendLocalHeader(
+    static func appendLocalHeader(
         _ data: inout Data,
         name: Data,
         extra: Data,
@@ -668,7 +669,7 @@ private enum USDZArchive {
         data.append(extra)
     }
 
-    private static func appendCentralHeader(
+    static func appendCentralHeader(
         _ data: inout Data,
         name: Data,
         extra: Data,
@@ -697,7 +698,7 @@ private enum USDZArchive {
         data.append(extra)
     }
 
-    private static func appendEnd(
+    static func appendEnd(
         _ data: inout Data,
         count: UInt16,
         centralSize: UInt32,

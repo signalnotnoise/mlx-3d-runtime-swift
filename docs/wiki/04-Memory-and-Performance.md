@@ -37,3 +37,9 @@ Each bundle and precision pair holds a separate model. Unload the corresponding 
 Built-in adapters hold the session only during dispatch. Each custom registration owns a cache using the same load coalescing and invalidation rules. Unloading removes cached weights and retains the factory. Avoid capturing the session strongly in a factory. The `GaussianSplatBuffers` view shares Swift array storage with the snapshot through copy-on-write. Descriptor estimates are informational. No automatic eviction budget is applied.
 
 Custom cache identity includes standardized bundle and vocabulary paths, ordered auxiliary file paths, precision and provider ID. An alternate spelling with a trailing slash addresses the same entry. Use distinct descriptor IDs for separately configured loaders. Provider callers see `MLX3DProviderError.unloaded` for interrupted loads, including those shared with typed calls.
+
+## Material export memory
+
+The PBR value types are Sendable. Swift arrays and Data use copy-on-write. RGB uses the existing vertex buffer. Each new scalar costs four bytes per vertex and optional face assignments cost four bytes per triangle. Avoid copying a mesh and then mutating its large arrays.
+
+The PBR USDZ writer streams uncompressed USDA in roughly 256 KiB chunks, computes incremental CRCs and patches local ZIP headers on disk. It reads signed indices and rotates coordinates directly without a second geometry buffer. Multiple materials allocate temporary Int32 face lists. Distinct non-unit vertex factors can add full primvar arrays to the file. Large texture sets and material graphs also add overhead. Provide space for the temporary archive beside the destination. ZIP32 packages must stay below 4 GiB. Oversized output throws without replacing the original. No automatic decimation or texture baking occurs.

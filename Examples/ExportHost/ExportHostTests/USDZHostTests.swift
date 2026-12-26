@@ -321,3 +321,42 @@ final class USDZHostTests: XCTestCase {
         return false
     }
 }
+
+extension USDZHostTests {
+    func testPBRVertexAndTexturePackagesImport() async throws {
+        let folder = try directory()
+        let png = try XCTUnwrap(Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAF0lEQVR4nGP4z8DwHwjrGYC0fUPD//8APY8HuYZn3GYAAAAASUVORK5CYII="))
+        let vertex = MeshPBR(materials: [.init(alphaMode: .blend)],
+                             metallic: [0, 1, 0.4, 0.8], roughness: [1, 0, 0.6, 0.2],
+                             opacity: [1, 0.25, 0.75, 1])
+        let textured = MeshPBR(materials: [.init(alphaMode: .mask(cutoff: 0.5),
+            baseColorMap: 0, metallicMap: .init(0, .b), roughnessMap: .init(0, .g),
+            opacityMap: .init(0, .a), normalMap: 0, occlusionMap: .init(0), emissiveMap: 0)],
+            uvs: .vertex([0,0, 1,0, 0,1, 1,1]), textures: [png])
+        for (name, material) in [("vertex", vertex), ("texture", textured)] {
+            var mesh = figure()
+            mesh.pbr = material
+            let url = folder.appendingPathComponent(name + ".usdz")
+            try MeshExport.writeUSDZ(mesh, to: url)
+            let text = try usdaText(from: url)
+            XCTAssertTrue(text.contains("UsdPreviewSurface"))
+            XCTAssertTrue(text.contains("inputs:opacity.connect"))
+            let asset = MDLAsset(url: url)
+            asset.loadTextures()
+            let imported = try XCTUnwrap(asset.childObjects(of: MDLMesh.self).first as? MDLMesh)
+            XCTAssertGreaterThanOrEqual(imported.vertexCount, 4)
+            let part = try XCTUnwrap(imported.submeshes?.firstObject as? MDLSubmesh)
+            let surface = try XCTUnwrap(part.material)
+            XCTAssertNotNil(surface.property(with: .baseColor))
+            if name == "texture" {
+                let prop = try XCTUnwrap(surface.property(with: .baseColor))
+                let texture = try XCTUnwrap(prop.textureSamplerValue?.texture)
+                XCTAssertEqual(texture.dimensions, SIMD2<Int32>(2, 2))
+            }
+            if MTLCreateSystemDefaultDevice() != nil {
+                let entity = try await loadEntity(url)
+                XCTAssertTrue(entityContainsModel(entity))
+            }
+        }
+    }
+}
