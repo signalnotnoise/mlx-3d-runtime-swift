@@ -6,6 +6,12 @@ The format is based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-30
+
+### Fixed
+
+- Preserve top-to-bottom scanline order when preparing TripoSR inputs from files and in-memory images. Regenerate affected meshes from their original images to correct inverted geometry.
+
 ## [0.6.0] - 2026-12-26
 
 ### Added

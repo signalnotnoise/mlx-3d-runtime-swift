@@ -64,6 +64,21 @@ struct ImageTensorTests {
         }
     }
 
+    @Test func preservesTopAndBottomRows() throws {
+        let url = try writePNG(pixels: [
+            255, 0, 0, 255, 255, 0, 0, 255,
+            0, 0, 255, 255, 0, 0, 255, 255
+        ], width: 2, height: 2)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let source = try #require(CGImageSourceCreateWithURL(url as CFURL, nil))
+        let image = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
+        for tensor in [try ImageTensor.rgb(contentsOf: url, side: 2), try ImageTensor.rgb(cgImage: image, side: 2)] {
+            let rgb = tensor.asArray(Float.self)
+            #expect(rgb[0] > 0.98 && rgb[2] < 0.02)
+            #expect(rgb[6] < 0.02 && rgb[8] > 0.98)
+        }
+    }
+
     private func solidImage(width: Int, height: Int, red: UInt8, green: UInt8, blue: UInt8) -> CGImage {
         let bytesPerRow = width * 4
         var pixels = [UInt8](repeating: 255, count: height * bytesPerRow)

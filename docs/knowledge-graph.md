@@ -52,7 +52,7 @@ flowchart TD
 | Model key | `Sources/MLX3DRuntime/MLX3DModelKey.swift:1-92` |
 | In-memory load cache | `Sources/MLX3DRuntime/MLX3DModelCache.swift:1-184` |
 | Shap-E image options and call | `Sources/MLX3DRuntime/MLX3DRuntime.swift#ShapEImageToMeshOptions` |
-| Image decode | `Sources/MLX3DRuntime/ImageTensor.swift#ImageTensor` |
+| Image decode with top-first scanlines | `Sources/MLX3DRuntime/ImageTensor.swift#ImageTensor` |
 | CGImage cutout then TripoSR | `Sources/MLX3DRuntime/MLX3DRuntime.swift#MLX3DRuntime.imageToMesh` |
 | Cutout failure policy | `Sources/MLX3DRuntime/MLX3DRuntime.swift#CutoutFailurePolicy` |
 | Foreground cutout | `Sources/MLX3DRuntime/ImageBackgroundRemoval.swift:2-242` |

@@ -121,9 +121,9 @@ public enum ImageTensor {
         let bytes = data.bindMemory(to: UInt8.self, capacity: side * side * 4)
         var rgb = [Float](repeating: 0, count: side * side * 3)
         for y in 0..<side {
-            let sourceY = side - 1 - y
+            // The untransformed bitmap already stores the top scanline first.
             for x in 0..<side {
-                let sourceIndex = (sourceY * side + x) * 4
+                let sourceIndex = (y * side + x) * 4
                 let destination = (y * side + x) * 3
                 rgb[destination] = Float(bytes[sourceIndex]) / 255
                 rgb[destination + 1] = Float(bytes[sourceIndex + 1]) / 255
